@@ -11,11 +11,11 @@
     "days": 28
   },
   "strengths": [
-    "You invent amazing stories \u2014 The Exploration takes the astronauts all the way to Jokon-2c!",
-    "In words like better and there, your t and h stand taller than the short letters.",
-    "You left clear spaces between your words, like in \u201cThe crash caused a boom.\u201d"
+    "You invent amazing stories \u2014 the astronauts built a neighborhood, and The Civilization is next!",
+    "Your letters are sitting on the line, like in \u201cThey grew plants there.\u201d",
+    "In words like better and there, your t and h stand taller than the short letters."
   ],
-  "levelUpNext": "Keep capital I closer in size to your other letters \u2014 not too giant.",
+  "levelUpNext": "Leave a little space under your title so the first sentence has room.",
   "levels": [
     {
       "level": 1,
@@ -99,7 +99,8 @@
     }
   ],
   "awardedBadges": [
-    "page-snapper"
+    "page-snapper",
+    "streak-3"
   ],
   "planets": [
     {
@@ -298,10 +299,10 @@
     }
   ],
   "progress": {
-    "xp": 20,
-    "stars": 6,
-    "streak": 2,
-    "lastCompletedDate": "2026-11-27",
+    "xp": 30,
+    "stars": 9,
+    "streak": 3,
+    "lastCompletedDate": "2026-11-28",
     "completed": {
       "2026-11-26": {
         "stars": 3,
@@ -309,6 +310,11 @@
         "source": "photo"
       },
       "2026-11-27": {
+        "stars": 3,
+        "xp": 10,
+        "source": "photo"
+      },
+      "2026-11-28": {
         "stars": 3,
         "xp": 10,
         "source": "photo"
