@@ -11,11 +11,11 @@
     "days": 28
   },
   "strengths": [
-    "You added because \u2014 they grew plants there to have air, because of the plants!",
-    "Your letters are sitting on the line, like in \u201cThey grew plants there to have air.\u201d",
-    "In words like better and there, your t and h stand taller than the short letters."
+    "You left space under your title \u2014 The Civilization has room, and the first sentence is easy to read!",
+    "You told why: they were amazed because they were on a new planet!",
+    "You wrote a whole chapter, all the way to The End."
   ],
-  "levelUpNext": "Leave a little space under your title so the first sentence has room.",
+  "levelUpNext": "Watch the ends of your lines, so words don't get cramped.",
   "levels": [
     {
       "level": 1,
@@ -307,10 +307,10 @@
     }
   ],
   "progress": {
-    "xp": 30,
-    "stars": 9,
-    "streak": 3,
-    "lastCompletedDate": "2026-11-28",
+    "xp": 40,
+    "stars": 12,
+    "streak": 4,
+    "lastCompletedDate": "2026-11-29",
     "completed": {
       "2026-11-26": {
         "stars": 3,
@@ -323,6 +323,11 @@
         "source": "photo"
       },
       "2026-11-28": {
+        "stars": 3,
+        "xp": 10,
+        "source": "photo"
+      },
+      "2026-11-29": {
         "stars": 3,
         "xp": 10,
         "source": "photo"
