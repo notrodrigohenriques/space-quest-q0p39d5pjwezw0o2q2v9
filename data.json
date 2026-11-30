@@ -304,6 +304,14 @@
       "prompt": "Write the next chapter of your planets story: The Civilization. Write at least 8 sentences, and tell what things looked like, who was there, and why (use because at least once). Give the page a clear title with space under it.",
       "powerUp": "Leave a clear gap under your title so it doesn't crash into the first sentence. You can write the title last, or in a small box at the top.",
       "powerUpName": "Title Spacer"
+    },
+    {
+      "date": "2026-11-30",
+      "status": "approved",
+      "title": "One Moment Today",
+      "prompt": "Write about one moment from school or home today \u2014 just one, not a list. Write at least 8 sentences, and tell what it looked like, who was there, and why (use because at least once). Challenge: no Then today. Start sentences other ways, like Suddenly, After that, or When... Read it aloud to catch repeats.",
+      "powerUp": "Watch the ends of your lines, so words don't get cramped or run off the edge.",
+      "powerUpName": "Edge Spacer"
     }
   ],
   "scorecards": {
