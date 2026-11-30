@@ -318,30 +318,42 @@
     "2026-11-26": {
       "title": "The Boom",
       "scores": {
-        "details": 6
+        "handwriting": 6,
+        "details": 6,
+        "sentence-variety": 8,
+        "spelling-and-punctuation": 7
       },
-      "note": "The crash caused a massive boom that launched Agoronas \u2014 wow! Next time, tell what that boom looked like."
+      "note": "You started sentences in new ways \u2014 The, It, That, Next! Next time, tell what that massive boom looked like."
     },
     "2026-11-27": {
       "title": "The Exploration",
       "scores": {
-        "details": 5
+        "handwriting": 6,
+        "details": 5,
+        "sentence-variety": 7,
+        "spelling-and-punctuation": 8
       },
-      "note": "Astronauts came to check, and they flew all the way to Jokon-2c! Next time, tell what that planet looked like, and use because."
+      "note": "Your periods are in just the right places, and astronauts flew to Jokon-2c! Next time, tell what that planet looked like, and use because."
     },
     "2026-11-28": {
       "title": "Unusual Houses",
       "scores": {
-        "details": 6
+        "handwriting": 6,
+        "details": 6,
+        "sentence-variety": 5,
+        "spelling-and-punctuation": 6
       },
-      "note": "You used because \u2014 they grew plants there to have air, because of the plants! Next time, tell what those unusual houses looked like."
+      "note": "You used because \u2014 they grew plants there to have air, because of the plants! Next time, start more sentences a new way, not only It and They."
     },
     "2026-11-29": {
       "title": "The Civilization",
       "scores": {
-        "details": 7
+        "handwriting": 6,
+        "details": 7,
+        "sentence-variety": 4,
+        "spelling-and-punctuation": 6
       },
-      "note": "They were amazed because they were on a new planet \u2014 and they saw the wreck! Next time, tell what the wreck or the furniture looked like."
+      "note": "They were amazed because they were on a new planet \u2014 and they saw the wreck! Next time, start more sentences without They or Then."
     }
   },
   "progress": {

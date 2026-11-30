@@ -351,10 +351,15 @@
   }
 
   function areaLabel(key) {
+    const small = new Set(["and", "or", "of", "the", "a", "an"]);
     return String(key || "")
       .split(/[-_\s]+/)
       .filter(Boolean)
-      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .map((w, idx) => {
+        const lower = w.toLowerCase();
+        if (idx > 0 && small.has(lower)) return lower;
+        return lower.charAt(0).toUpperCase() + lower.slice(1);
+      })
       .join(" ");
   }
 
