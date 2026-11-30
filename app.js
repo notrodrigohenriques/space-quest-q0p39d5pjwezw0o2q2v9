@@ -325,15 +325,122 @@
       const isToday = p.date === today;
       const cls = ["planet", done ? "done" : "", locked ? "locked" : "", isToday ? "today" : ""]
         .filter(Boolean).join(" ");
-      const label = locked ? "Not yet" : done ? "Lit!" : isToday ? "Today" : p.name;
-      return `<li class="${cls}">
-        <span class="orb" style="background:${p.color}" title="${escapeHtml(p.name)}">${done ? "★" : isToday ? "🚀" : locked ? "•" : ""}</span>
+      const label = locked ? "Not yet" : done ? "Lit! · tap" : isToday ? "Today" : p.name;
+      const inner = `
+        <span class="orb" style="background:${p.color}" aria-hidden="true">${done ? "★" : isToday ? "🚀" : locked ? "•" : ""}</span>
         <span class="pname">${escapeHtml(p.name)}</span>
-        <span class="pname muted">${escapeHtml(label)}</span>
-      </li>`;
+        <span class="pname muted">${escapeHtml(label)}</span>`;
+      if (done) {
+        const card = scorecardFor(p.date);
+        const chapter = (card && card.title) || p.name;
+        return `<li class="${cls}">
+          <button type="button" class="planet-btn" data-date="${escapeHtml(p.date)}" aria-label="See your scores for ${escapeHtml(chapter)}, ${escapeHtml(formatKidDate(p.date))}">${inner}
+          </button>
+        </li>`;
+      }
+      return `<li class="${cls}">${inner}</li>`;
     }).join("");
     const doneCount = planets.filter((p) => isCompleted(p.date)).length;
-    $("mapCaption").textContent = `${doneCount} of ${planets.length} planets lit · Voyage 1`;
+    const tapHint = doneCount ? " · Tap a lit planet to see your score" : "";
+    $("mapCaption").textContent = `${doneCount} of ${planets.length} planets lit · Voyage 1${tapHint}`;
+  }
+
+  function scorecardFor(date) {
+    const cards = (data && data.scorecards) || {};
+    return cards[date] || null;
+  }
+
+  function areaLabel(key) {
+    return String(key || "")
+      .split(/[-_\s]+/)
+      .filter(Boolean)
+      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+      .join(" ");
+  }
+
+  function formatKidDate(iso) {
+    const parts = String(iso || "").split("-").map(Number);
+    if (parts.length !== 3 || parts.some((n) => !n)) return String(iso || "");
+    const [y, m, d] = parts;
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: TZ,
+      weekday: "long",
+      month: "short",
+      day: "numeric",
+    }).format(new Date(Date.UTC(y, m - 1, d, 18)));
+  }
+
+  function scoreAreas(card) {
+    const raw = card && card.scores && typeof card.scores === "object" ? card.scores : {};
+    return Object.keys(raw).filter((k) => typeof raw[k] === "number" && isFinite(raw[k]));
+  }
+
+  let scoreReturnFocus = null;
+
+  function openScoreCard(date) {
+    const overlay = $("scoreOverlay");
+    if (!overlay || !isCompleted(date)) return;
+    const card = scorecardFor(date);
+    const planet = (data.planets || []).find((p) => p.date === date);
+    const title = (card && card.title) || (planet && planet.name) || "Your page";
+    $("scoreDate").textContent = formatKidDate(date);
+    $("scoreTitle").textContent = title;
+    const areasEl = $("scoreAreas");
+    const keys = scoreAreas(card);
+    if (!keys.length) {
+      areasEl.innerHTML = "";
+      $("scoreNote").hidden = true;
+      $("scoreNote").textContent = "";
+      let empty = $("scoreEmpty");
+      if (!empty) {
+        empty = document.createElement("p");
+        empty.id = "scoreEmpty";
+        empty.className = "score-empty";
+        areasEl.after(empty);
+      }
+      empty.hidden = false;
+      empty.textContent = "Your score will land here after this page is graded.";
+    } else {
+      const empty = $("scoreEmpty");
+      if (empty) empty.hidden = true;
+      areasEl.innerHTML = keys.map((key) => {
+        const n = Math.max(0, Math.min(10, Math.round(card.scores[key])));
+        const stars = Array.from({ length: 10 }, (_, i) =>
+          `<span class="score-star${i < n ? " on" : ""}" aria-hidden="true">★</span>`
+        ).join("");
+        return `<div class="score-area">
+          <p class="score-area-name">${escapeHtml(areaLabel(key))}</p>
+          <p class="score-area-num"><strong>${n}</strong> out of 10</p>
+          <div class="score-stars" role="img" aria-label="${n} out of 10">${stars}</div>
+          <div class="score-meter" aria-hidden="true"><span style="width:${n * 10}%"></span></div>
+        </div>`;
+      }).join("");
+      const note = (card && card.note) ? String(card.note) : "";
+      $("scoreNote").hidden = !note;
+      $("scoreNote").textContent = note;
+    }
+    const active = document.activeElement;
+    if (active && active.closest && active.closest(".planet-btn")) {
+      scoreReturnFocus = active;
+    } else {
+      scoreReturnFocus = document.querySelector(`.planet-btn[data-date="${CSS.escape ? CSS.escape(date) : date}"]`);
+    }
+    overlay.hidden = false;
+    document.body.classList.add("score-open");
+    const closeBtn = $("scoreClose");
+    if (closeBtn) closeBtn.focus();
+  }
+
+  function closeScoreCard() {
+    const overlay = $("scoreOverlay");
+    if (!overlay || overlay.hidden) return;
+    overlay.hidden = true;
+    document.body.classList.remove("score-open");
+    const back = scoreReturnFocus;
+    scoreReturnFocus = null;
+    if (back && typeof back.focus === "function") {
+      try { back.focus(); } catch (_) {}
+    }
   }
 
   function renderBadges() {
@@ -366,6 +473,11 @@
     const shot = params.get("shot");
     if (shot === "map") document.body.classList.add("shot-map");
     if (shot === "badges") document.body.classList.add("shot-badges");
+    if (shot === "score" || shot === "scorecard") {
+      document.body.classList.add("shot-score");
+      const date = params.get("date") || state.lastCompletedDate || effectiveToday();
+      if (isCompleted(date)) openScoreCard(date);
+    }
     if (demoMode === "snap") {
       $("previewImage").src = "./icons/sample-page.jpg";
       $("previewOverlay").hidden = false;
@@ -1187,6 +1299,26 @@
     });
     const alertsBtn = $("alertsBtn");
     if (alertsBtn) alertsBtn.addEventListener("click", enableAlerts);
+    const planetMap = $("planetMap");
+    if (planetMap) {
+      planetMap.addEventListener("click", (ev) => {
+        const btn = ev.target && ev.target.closest && ev.target.closest(".planet-btn");
+        if (!btn) return;
+        ev.preventDefault();
+        openScoreCard(btn.getAttribute("data-date"));
+      });
+    }
+    const scoreClose = $("scoreClose");
+    if (scoreClose) scoreClose.addEventListener("click", closeScoreCard);
+    const scoreOverlay = $("scoreOverlay");
+    if (scoreOverlay) {
+      scoreOverlay.addEventListener("click", (ev) => {
+        if (ev.target === scoreOverlay) closeScoreCard();
+      });
+    }
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") closeScoreCard();
+    });
   }
 
   async function loadData() {
@@ -1291,6 +1423,9 @@
         queryNotificationPermission,
         questTitle: () => ($("questCard") && $("questCard").querySelector(".quest-title") || {}).textContent || "",
         questText: () => $("questCard") ? $("questCard").innerText : "",
+        openScoreCard,
+        closeScoreCard,
+        scoreOverlayVisible: () => Boolean($("scoreOverlay") && !$("scoreOverlay").hidden),
         hudText: () => $("hud") ? $("hud").innerText : "",
         snapshot: () => lastDataSnapshot,
       };

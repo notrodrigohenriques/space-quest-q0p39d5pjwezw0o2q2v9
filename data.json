@@ -306,6 +306,36 @@
       "powerUpName": "Title Spacer"
     }
   ],
+  "scorecards": {
+    "2026-11-26": {
+      "title": "The Boom",
+      "scores": {
+        "details": 6
+      },
+      "note": "The crash caused a massive boom that launched Agoronas \u2014 wow! Next time, tell what that boom looked like."
+    },
+    "2026-11-27": {
+      "title": "The Exploration",
+      "scores": {
+        "details": 5
+      },
+      "note": "Astronauts came to check, and they flew all the way to Jokon-2c! Next time, tell what that planet looked like, and use because."
+    },
+    "2026-11-28": {
+      "title": "Unusual Houses",
+      "scores": {
+        "details": 6
+      },
+      "note": "You used because \u2014 they grew plants there to have air, because of the plants! Next time, tell what those unusual houses looked like."
+    },
+    "2026-11-29": {
+      "title": "The Civilization",
+      "scores": {
+        "details": 7
+      },
+      "note": "They were amazed because they were on a new planet \u2014 and they saw the wreck! Next time, tell what the wreck or the furniture looked like."
+    }
+  },
   "progress": {
     "xp": 40,
     "stars": 12,
