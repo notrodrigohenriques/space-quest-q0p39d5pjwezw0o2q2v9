@@ -267,7 +267,10 @@ h2 { margin: 0 0 12px; font-size: 26px; letter-spacing: -0.02em; }
 .overlay {
   position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 20;
   background: rgba(5, 8, 24, 0.72);
-  display: grid; place-items: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  align-items: safe center;
   padding: max(24px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
@@ -278,6 +281,7 @@ h2 { margin: 0 0 12px; font-size: 26px; letter-spacing: -0.02em; }
 .overlay[hidden] { display: none !important; }
 .modal {
   position: relative; z-index: 1;
+  margin: auto;
   width: min(640px, 100%);
   background: var(--navy-2);
   border: 1px solid var(--stroke);
@@ -372,13 +376,23 @@ body.shot-badges .foot { display: none !important; }
 
 .score-modal {
   width: min(560px, 100%);
-  max-height: min(100%, calc(100dvh - 32px));
-  overflow: auto;
-  -webkit-overflow-scrolling: touch;
+  display: flex;
+  flex-direction: column;
+  /* Subtract overlay padding + safe areas so the card never overflows the viewport. */
+  max-height: calc(100dvh - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  max-height: min(100%, calc(100svh - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+  overflow: hidden;
   background: linear-gradient(180deg, #3a2270, #15183a);
   border: 1px solid rgba(255, 209, 102, 0.35);
   box-shadow: 0 0 80px rgba(255, 209, 102, 0.16), var(--shadow);
   padding: 22px 20px 18px;
+}
+.score-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 .score-modal .kicker { margin-bottom: 4px; }
 .score-modal h2 {
@@ -442,18 +456,40 @@ body.shot-badges .foot { display: none !important; }
   box-shadow: 0 0 8px rgba(255, 209, 102, 0.3);
 }
 .score-note {
-  margin: 4px 0 14px;
+  margin: 4px 0 0;
   font-size: 20px;
   line-height: 1.35;
 }
 .score-empty {
-  margin: 0 0 14px;
+  margin: 0;
   font-size: 20px;
   color: var(--ink-dim);
   line-height: 1.35;
 }
-.score-modal .btn.block { margin-top: 2px; min-height: 56px; }
+.score-modal .btn.block {
+  flex: 0 0 auto;
+  margin-top: 12px;
+  min-height: 56px;
+}
 body.score-open { overflow: hidden; }
+
+/* Short landscape (Safari chrome, split view, smaller iPads): keep Close on-screen
+   and let the 4-area card + note scroll inside the dialog. */
+@media (orientation: landscape) and (max-height: 700px) {
+  .overlay {
+    padding: max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  }
+  .score-modal {
+    padding: 14px 16px 12px;
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+    max-height: min(100%, calc(100svh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
+  }
+  .score-modal h2 { font-size: 28px; margin-bottom: 10px; }
+  #scoreAreas { gap: 8px; margin-bottom: 8px; }
+  .score-area { padding: 8px 10px 10px; }
+  .score-note { font-size: 18px; }
+  .score-modal .btn.block { margin-top: 10px; min-height: 52px; }
+}
 body.shot-score .install-tip,
 body.shot-score .alerts-card,
 body.shot-score .alerts-on,

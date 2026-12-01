@@ -433,7 +433,12 @@
     overlay.hidden = false;
     document.body.classList.add("score-open");
     const closeBtn = $("scoreClose");
-    if (closeBtn) closeBtn.focus();
+    if (closeBtn) {
+      try { closeBtn.focus({ preventScroll: true }); }
+      catch (err) { closeBtn.focus(); }
+    }
+    const cardBody = overlay.querySelector(".score-modal-body");
+    if (cardBody) cardBody.scrollTop = 0;
   }
 
   function closeScoreCard() {
