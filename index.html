@@ -24,6 +24,7 @@
     <div class="nebula"></div>
   </div>
 
+  <div id="homeView">
   <header class="top" id="appHeader" title="Tap the title to refresh">
     <div class="hello">
       <div class="mascot" aria-hidden="true">
@@ -52,6 +53,9 @@
         <h1>Space Quest</h1>
       </div>
     </div>
+    <button type="button" class="profile-btn" id="profileBtn" aria-label="My profile">
+      <img src="./icons/ragnar-portrait.png" alt="" width="64" height="64">
+    </button>
     <div class="hud" id="hud"></div>
   </header>
 
@@ -100,6 +104,28 @@
     <p class="grownups-hint">Tap here to set a PIN and mark a quest done if the camera can’t be used.</p>
     <p class="fineprint">First name only · writing quest · offline ready</p>
   </footer>
+  </div>
+
+  <div id="profileView" hidden>
+    <header class="profile-top">
+      <button type="button" class="back-btn" id="profileBackBtn">← Back</button>
+      <h1 id="profileTitle">My profile</h1>
+      <div class="spacer"></div>
+      <div class="chip" id="profileStreak"></div>
+      <img class="profile-avatar" src="./icons/ragnar-portrait.png" alt="" width="56" height="56">
+    </header>
+    <main class="profile-main">
+      <section class="card soft">
+        <p class="kicker">Your voyage so far</p>
+        <p class="trend-banner" id="trendBanner"></p>
+      </section>
+      <section class="card stronger-card">
+        <p class="kicker">Getting stronger</p>
+        <p id="strongerText"></p>
+      </section>
+      <section class="chart-grid" id="chartGrid"></section>
+    </main>
+  </div>
 
   <input id="pagePhoto" type="file" accept="image/*" capture="environment" hidden>
 

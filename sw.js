@@ -1,5 +1,5 @@
 /* Ragnar's Space Quest — cache the app shell, badges, and mission alerts. */
-const CACHE = "ragnar-quest-v8";
+const CACHE = "ragnar-quest-v9";
 const TZ = "America/Regina";
 const DB_NAME = "ragnar-quest";
 const DB_VER = 2;
@@ -15,7 +15,8 @@ const PRECACHE = [
   "./fonts/fredoka-latin-ext.woff2",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./icons/apple-touch-icon.png"
+  "./icons/apple-touch-icon.png",
+  "./icons/ragnar-portrait.png"
 ];
 
 self.addEventListener("install", (event) => {

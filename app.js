@@ -465,6 +465,163 @@
     }).join("");
   }
 
+  const PROFILE_AREAS = [
+    { key: "handwriting", label: "Handwriting", color: "#ffd166" },
+    { key: "details", label: "Details", color: "#7ec8ff" },
+    { key: "sentence-variety", label: "Sentence variety", color: "#c4b5fd" },
+    { key: "spelling-and-punctuation", label: "Spelling and punctuation", color: "#7dffc4" },
+  ];
+  const GRADE3_LINE = 7;
+
+  function scoreDays() {
+    const cards = (data && data.scorecards) || {};
+    return Object.keys(cards)
+      .sort()
+      .map((date) => ({ date, title: cards[date].title, scores: cards[date].scores || {} }));
+  }
+
+  function shortChartLabel(iso, many) {
+    const parts = String(iso || "").split("-");
+    const m = Number(parts[1]);
+    const d = Number(parts[2]);
+    const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    if (!m || !d) return String(iso || "");
+    return many ? `${m}/${d}` : `${months[m - 1]} ${d}`;
+  }
+
+  function avgNums(nums) {
+    if (!nums.length) return null;
+    return nums.reduce((a, b) => a + b, 0) / nums.length;
+  }
+
+  function fmtAvg(n) {
+    if (n == null || !Number.isFinite(n)) return "—";
+    return (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, "");
+  }
+
+  function chartSVG(days, key, color) {
+    const w = 320, h = 118, padL = 22, padR = 10, padT = 16, padB = 22;
+    const innerW = w - padL - padR;
+    const innerH = h - padT - padB;
+    const yOf = (v) => padT + innerH * (1 - v / 10);
+    const xs = days.map((_, i) => padL + (days.length === 1 ? innerW / 2 : (i * innerW) / (days.length - 1)));
+    const vals = days.map((d) => Number(d.scores[key]));
+    const gy = yOf(GRADE3_LINE);
+    const pts = vals.map((v, i) => `${xs[i].toFixed(1)},${yOf(v).toFixed(1)}`).join(" ");
+    const dots = vals.map((v, i) =>
+      `<circle class="score-dot" cx="${xs[i].toFixed(1)}" cy="${yOf(v).toFixed(1)}" r="4.5" style="fill:${color}"></circle>`
+    ).join("");
+    const labels = days.map((d, i) => {
+      const show = days.length <= 6 || i === 0 || i === days.length - 1 || (i + 1) % 3 === 0;
+      if (!show) return "";
+      const label = shortChartLabel(d.date, days.length > 7);
+      return `<text class="axis-label" x="${xs[i].toFixed(1)}" y="${h - 6}" text-anchor="middle">${label}</text>`;
+    }).join("");
+    return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${escapeHtml(areaLabel(key))} scores">
+    <line x1="${padL}" y1="${gy}" x2="${w - padR}" y2="${gy}" stroke="#ffd166" stroke-width="1.6" stroke-dasharray="4 4"></line>
+    <text class="guide-label" x="${w - padR}" y="${gy - 5}" text-anchor="end">7 · Grade 3</text>
+    <polyline fill="none" stroke="${color}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" points="${pts}"></polyline>
+    ${dots}
+    ${labels}
+  </svg>`;
+  }
+
+  function profileCopy(days) {
+    if (!days.length) {
+      return {
+        banner: "Your scores will show up here after a page is graded.",
+        stronger: "Getting stronger will appear once you have 14 days of scores.",
+      };
+    }
+    if (days.length < 14) {
+      return {
+        banner: `Trend needs 14 days (this week vs the week before). You have ${days.length} so far, so here is your average next to the Grade 3 line (7).`,
+        stronger: "Getting stronger isn’t ready yet — we need 14 days to see what rose the most. Keep practising handwriting, especially the ends of your lines.",
+      };
+    }
+    const last7 = days.slice(-7);
+    const prior7 = days.slice(-14, -7);
+    let best = null;
+    for (const area of PROFILE_AREAS) {
+      const a = avgNums(last7.map((d) => Number(d.scores[area.key])).filter((n) => !Number.isNaN(n)));
+      const b = avgNums(prior7.map((d) => Number(d.scores[area.key])).filter((n) => !Number.isNaN(n)));
+      if (a == null || b == null) continue;
+      const delta = a - b;
+      if (!best || delta > best.delta) best = { area, delta, a, b };
+    }
+    if (best && best.delta > 0) {
+      return {
+        banner: "This week compared with the week before.",
+        stronger: `Getting stronger: ${best.area.label}! Your last 7 days averaged ${fmtAvg(best.a)}, up from ${fmtAvg(best.b)}.`,
+      };
+    }
+    return {
+      banner: "This week compared with the week before.",
+      stronger: "Keep practising the areas still under the Grade 3 line.",
+    };
+  }
+
+  function renderProfile() {
+    const streakEl = $("profileStreak");
+    const grid = $("chartGrid");
+    if (!streakEl || !grid) return;
+    streakEl.innerHTML = `🔥 <strong>${state.streak || 0}</strong> day streak`;
+    const days = scoreDays();
+    const copy = profileCopy(days);
+    if ($("trendBanner")) $("trendBanner").textContent = copy.banner;
+    if ($("strongerText")) $("strongerText").textContent = copy.stronger;
+    if (!days.length) {
+      grid.innerHTML = "";
+      return;
+    }
+    grid.innerHTML = PROFILE_AREAS.map((area) => {
+      const values = days.map((d) => Number(d.scores[area.key])).filter((n) => !Number.isNaN(n));
+      const a = avgNums(values);
+      return `<article class="chart-card">
+      <h3>${escapeHtml(area.label)}</h3>
+      <p class="chart-avg">Average so far: <strong>${fmtAvg(a)}</strong> / 10</p>
+      ${chartSVG(days, area.key, area.color)}
+      <p class="chart-legend"><span class="dot-score" style="--c:${area.color}">Your scores</span><span class="dot-guide">Grade 3 line</span></p>
+    </article>`;
+    }).join("");
+  }
+
+  function currentViewParam() {
+    return new URLSearchParams(location.search).get("view") || "home";
+  }
+
+  function showProfile(opts) {
+    const push = !opts || opts.push !== false;
+    const home = $("homeView");
+    const profile = $("profileView");
+    if (!home || !profile) return;
+    closeScoreCard();
+    home.hidden = true;
+    profile.hidden = false;
+    window.scrollTo(0, 0);
+    if (push && currentViewParam() !== "profile") {
+      const q = new URLSearchParams(location.search);
+      q.set("view", "profile");
+      history.pushState({ view: "profile" }, "", `${location.pathname}?${q}${location.hash}`);
+    }
+  }
+
+  function showHome(opts) {
+    const push = !opts || opts.push !== false;
+    const home = $("homeView");
+    const profile = $("profileView");
+    if (!home || !profile) return;
+    profile.hidden = true;
+    home.hidden = false;
+    window.scrollTo(0, 0);
+    if (push && currentViewParam() === "profile") {
+      const q = new URLSearchParams(location.search);
+      q.delete("view");
+      const qs = q.toString();
+      history.pushState({ view: "home" }, "", `${location.pathname}${qs ? `?${qs}` : ""}${location.hash}`);
+    }
+  }
+
   function renderAll() {
     if ($("greet")) $("greet").textContent = `Hi, ${data.childName || "explorer"}!`;
     renderHud();
@@ -472,6 +629,8 @@
     renderStrengths();
     renderMap();
     renderBadges();
+    renderProfile();
+    if (currentViewParam() === "profile") showProfile({ push: false });
     maybeShowInstallTip();
     // If alerts are already allowed, flip the banner synchronously so the
     // "Turn on" button never flashes while we wait on the service worker.
@@ -1327,7 +1486,26 @@
       });
     }
     document.addEventListener("keydown", (ev) => {
-      if (ev.key === "Escape") closeScoreCard();
+      if (ev.key !== "Escape") return;
+      if ($("scoreOverlay") && !$("scoreOverlay").hidden) {
+        closeScoreCard();
+        return;
+      }
+      if ($("profileView") && !$("profileView").hidden) showHome();
+    });
+    const profileBtn = $("profileBtn");
+    if (profileBtn) {
+      profileBtn.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        showProfile();
+      });
+    }
+    const profileBack = $("profileBackBtn");
+    if (profileBack) profileBack.addEventListener("click", () => showHome());
+    window.addEventListener("popstate", () => {
+      if (currentViewParam() === "profile") showProfile({ push: false });
+      else showHome({ push: false });
     });
   }
 
@@ -1435,6 +1613,8 @@
         questText: () => $("questCard") ? $("questCard").innerText : "",
         openScoreCard,
         closeScoreCard,
+        showProfile,
+        showHome,
         scoreOverlayVisible: () => Boolean($("scoreOverlay") && !$("scoreOverlay").hidden),
         hudText: () => $("hud") ? $("hud").innerText : "",
         snapshot: () => lastDataSnapshot,
