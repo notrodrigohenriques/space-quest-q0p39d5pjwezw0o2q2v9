@@ -312,6 +312,14 @@
       "prompt": "Write about one moment from school or home today — just one, not a list. Write at least 8 sentences, and tell what it looked like, who was there, and why (use because at least once). Challenge: no Then today. Start sentences other ways, like Suddenly, After that, or When... Read it aloud to catch repeats.",
       "powerUp": "Watch the ends of your lines, so words don't get cramped or run off the edge.",
       "powerUpName": "Edge Spacer"
+    },
+    {
+      "date": "2026-12-01",
+      "status": "approved",
+      "title": "One Moment with an Instrument",
+      "prompt": "Write 8 or more sentences about one moment with an instrument. It can be real or made up. In those sentences:\n1. Tell what the instrument looked like or how it sounded.\n2. Name who was there.\n3. Use the word because once.\n4. Start 3 sentences with a word that is not I.\n5. Don't use the same word over and over. If a word shows up 3 times, swap it for a new one. Then read the page aloud and listen for repeats.\n\nKeep your letters the same size, and keep the words on the line.",
+      "powerUp": "Keep your letters the same size, and keep the words on the line, for the whole page.",
+      "powerUpName": "Steady Size"
     }
   ],
   "scorecards": {

@@ -123,6 +123,7 @@ h2 { margin: 0 0 12px; font-size: 26px; letter-spacing: -0.02em; }
   font-size: 30px;
   line-height: 1.28;
   font-weight: 550;
+  white-space: pre-wrap;
 }
 .powerup {
   display: flex; gap: 14px; align-items: flex-start;
