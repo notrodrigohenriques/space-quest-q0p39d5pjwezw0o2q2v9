@@ -320,6 +320,14 @@
       "prompt": "Write 8 or more sentences about one moment with an instrument. It can be real or made up. In those sentences:\n1. Tell what the instrument looked like or how it sounded.\n2. Name who was there.\n3. Use the word because once.\n4. Start 3 sentences with a word that is not I.\n5. Don't use the same word over and over. If a word shows up 3 times, swap it for a new one. Then read the page aloud and listen for repeats.\n\nKeep your letters the same size, and keep the words on the line.",
       "powerUp": "Keep your letters the same size, and keep the words on the line, for the whole page.",
       "powerUpName": "Steady Size"
+    },
+    {
+      "date": "2026-12-02",
+      "status": "approved",
+      "title": "Your Neatest Page: My Opinion",
+      "prompt": "Write 8 or more sentences about the best season, the best game, or the best place to visit. Say what you think and why.\n1. Tell what it looks like.\n2. Give 2 reasons. Use the word because.\n3. If a word shows up 3 times, swap it for a new one.\n\nMake this your neatest page: same-size letters, sitting on the line. If a word doesn't fit, start it on the next line instead of squeezing it in.",
+      "powerUp": "If a word doesn't fit, start it on the next line instead of squeezing it in. Keep same-size letters, sitting on the line.",
+      "powerUpName": "Next-Line Jump"
     }
   ],
   "scorecards": {
