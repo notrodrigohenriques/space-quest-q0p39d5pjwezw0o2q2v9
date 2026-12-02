@@ -15,7 +15,7 @@
     "Your letters, like the one to Grandma, feel warm and clear.",
     "You stick with one idea, and you use big words like portal and orbit."
   ],
-  "levelUpNext": "Watch the ends of your lines, so words don’t get cramped or run off the edge.",
+  "levelUpNext": "If a word does not fit, start it on the next line, so leftover words don’t pile up in the margin or the gutter.",
   "levels": [
     {
       "level": 1,
@@ -372,13 +372,23 @@
         "spelling-and-punctuation": 7
       },
       "note": "You started a sentence with When, and you wrote nine sentences with no Then! Next time, pick one moment — maybe when school started — and tell what it looked like, who was there, and why, using because."
+    },
+    "2026-12-01": {
+      "title": "One Moment with an Instrument",
+      "scores": {
+        "handwriting": 5,
+        "details": 6,
+        "sentence-variety": 6,
+        "spelling-and-punctuation": 7
+      },
+      "note": "You made up a cubical guitar, and you told how it looked (a box with strings going up and down) and how it sounded, using because! Next time, name who was there in that moment."
     }
   },
   "progress": {
-    "xp": 50,
-    "stars": 15,
-    "streak": 5,
-    "lastCompletedDate": "2026-11-30",
+    "xp": 60,
+    "stars": 18,
+    "streak": 6,
+    "lastCompletedDate": "2026-12-01",
     "completed": {
       "2026-11-26": {
         "stars": 3,
@@ -401,6 +411,11 @@
         "source": "photo"
       },
       "2026-11-30": {
+        "stars": 3,
+        "xp": 10,
+        "source": "photo"
+      },
+      "2026-12-01": {
         "stars": 3,
         "xp": 10,
         "source": "photo"
