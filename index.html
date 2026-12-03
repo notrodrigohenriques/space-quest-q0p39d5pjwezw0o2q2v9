@@ -27,35 +27,14 @@
   <div id="homeView">
   <header class="top" id="appHeader" title="Tap the title to refresh">
     <div class="hello">
-      <div class="mascot" aria-hidden="true">
-        <svg viewBox="0 0 120 120" class="mascot-svg">
-          <ellipse cx="60" cy="104" rx="28" ry="8" fill="rgba(0,0,0,.25)"/>
-          <circle cx="60" cy="52" r="30" fill="#7ed957"/>
-          <ellipse cx="60" cy="62" rx="26" ry="22" fill="#8ee066"/>
-          <circle cx="60" cy="36" r="22" fill="#7ed957"/>
-          <ellipse cx="60" cy="28" rx="20" ry="10" fill="#d9f0ff" opacity=".9"/>
-          <path d="M40 30 Q60 8 80 30" fill="none" stroke="#cfefff" stroke-width="6" stroke-linecap="round"/>
-          <rect x="38" y="22" width="44" height="28" rx="12" fill="#c8ecff" stroke="#3a4a6a" stroke-width="3"/>
-          <circle cx="52" cy="36" r="7" fill="#1b2a4a"/>
-          <circle cx="68" cy="36" r="7" fill="#1b2a4a"/>
-          <circle cx="54" cy="34" r="2" fill="#fff"/>
-          <circle cx="70" cy="34" r="2" fill="#fff"/>
-          <path d="M54 46 Q60 50 66 46" fill="none" stroke="#2d5a28" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M32 44 L18 38 L28 52 Z" fill="#6ec94d"/>
-          <path d="M88 44 L102 38 L92 52 Z" fill="#6ec94d"/>
-          <ellipse cx="60" cy="78" rx="18" ry="10" fill="#f4d27a"/>
-          <rect x="48" y="70" width="24" height="10" rx="3" fill="#e9c35a"/>
-          <circle cx="60" cy="78" r="3" fill="#fff" opacity=".7"/>
-        </svg>
-      </div>
-      <div>
+      <button type="button" class="profile-btn" id="profileBtn" aria-label="My profile">
+        <img src="./icons/ragnar-portrait.png" alt="" width="56" height="56">
+      </button>
+      <div class="title-stack">
         <p class="greet" id="greet">Hi, Ragnar!</p>
         <h1>Space Quest</h1>
       </div>
     </div>
-    <button type="button" class="profile-btn" id="profileBtn" aria-label="My profile">
-      <img src="./icons/ragnar-portrait.png" alt="" width="64" height="64">
-    </button>
     <div class="hud" id="hud"></div>
   </header>
 
