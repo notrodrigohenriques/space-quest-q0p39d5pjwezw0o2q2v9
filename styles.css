@@ -664,98 +664,127 @@ body.shot-score .foot { display: none !important; }
 .axis-label { fill: var(--ink-dim); font-size: 10px; font-family: inherit; }
 .score-dot { fill: var(--sky); stroke: #0a0e2a; stroke-width: 2; }
 
-/* Stacked catch-up quest cards */
-.quest-area { min-width: 0; width: 100%; max-width: 100%; }
+/* Catch-up labeled tabs + single quest card */
+.quest-area {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  display: grid;
+  gap: 12px;
+}
 .stack-intro {
-  margin: 0 0 14px;
+  margin: 0;
   font-size: 22px;
   line-height: 1.35;
   color: var(--ink);
   overflow-wrap: break-word;
 }
 .stack-intro strong { color: var(--gold); }
-.quest-stack { position: relative; }
-.stack-deck {
-  --peek-h: 78px;
-  position: relative;
-  padding-top: var(--peek-h);
-  padding-right: 20px;
-  padding-bottom: 0;
-  overflow: visible;
-}
-.stack-deck.single { padding-top: 0; padding-right: 0; }
-.quest-sheet { width: auto; max-width: 100%; box-sizing: border-box; }
-.sheet-back {
-  width: auto;
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 20px;
-  height: var(--peek-h);
-  max-height: var(--peek-h);
-  overflow: hidden;
-  z-index: 1;
-  pointer-events: none;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
-  background: linear-gradient(180deg, #4a2f88 0%, #2a1b55 100%);
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-.sheet-back .quest-title,
-.sheet-back .quest-prompt,
-.sheet-back .powerup,
-.sheet-back .btn,
-.sheet-back .snap-lock-hint,
-.sheet-back .upload-note,
-.sheet-back .kicker { pointer-events: none; }
-.sheet-front {
-  position: relative;
-  z-index: 2;
-  overflow: hidden;
-  background:
-    linear-gradient(180deg, #3a2870 0%, #161c44 58%, #121632 100%) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-}
-.stack-deck:not(.single) .sheet-front {
-  view-transition-name: quest-front;
-}
-.stack-deck:not(.single) .sheet-back {
-  view-transition-name: quest-peek;
-}
-.peek-hit {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 20px;
-  height: var(--peek-h);
-  z-index: 5;
-  border: 0;
-  padding: 0;
+
+.caught-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
   margin: 0;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: rgba(125, 255, 196, 0.14);
+  border: 1px solid rgba(125, 255, 196, 0.3);
+  color: #e9fff5;
+  font-size: 18px;
+  line-height: 1.3;
+}
+.caught-check {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(125, 255, 196, 0.28);
+  color: var(--mint);
+  font-weight: 700;
+  font-size: 16px;
+}
+.caught-banner p { margin: 0; }
+.caught-banner strong { color: var(--mint); font-weight: 650; }
+
+.seg-tabs {
+  display: grid;
+  grid-template-columns: repeat(var(--tab-count, 2), minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 6px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--stroke);
+}
+.seg-tab {
+  appearance: none;
+  border: 0;
   background: transparent;
+  color: var(--ink-dim);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 550;
+  min-height: 58px;
+  padding: 8px 12px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   cursor: pointer;
+  text-align: left;
+  line-height: 1.2;
 }
-.stack-deck.is-entering .sheet-front {
-  animation: deck-in 0.35s ease;
+.seg-tab .seg-copy { min-width: 0; }
+.seg-tab .seg-copy strong {
+  font-weight: 700;
+  display: inline;
 }
-@keyframes deck-in {
-  from { opacity: 0.35; transform: translateY(12px); }
-  to { opacity: 1; transform: none; }
+.seg-mark {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ink-dim);
 }
-@media (prefers-reduced-motion: reduce) {
-  .stack-deck.is-entering .sheet-front { animation: none; }
+.seg-mark.num {
+  background: rgba(255, 209, 102, 0.22);
+  color: var(--gold);
 }
-::view-transition-old(quest-front),
-::view-transition-new(quest-front) {
-  animation-duration: 0.35s;
-  animation-timing-function: ease;
+.seg-tab.on {
+  background: rgba(255, 209, 102, 0.2);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px rgba(255, 209, 102, 0.85);
 }
-::view-transition-old(quest-peek),
-::view-transition-new(quest-peek) {
-  animation-duration: 0.35s;
-  animation-timing-function: ease;
+.seg-tab.on .seg-mark.num {
+  background: var(--gold);
+  color: #3a2800;
 }
+.seg-tab.on .seg-copy strong { color: var(--gold); }
+.seg-tab.locked.on {
+  background: rgba(126, 200, 255, 0.14);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px rgba(126, 200, 255, 0.55);
+}
+.seg-tab.locked.on .seg-copy strong { color: var(--sky); }
+.seg-tab.locked.on .seg-mark.lock {
+  background: rgba(126, 200, 255, 0.22);
+}
+.seg-tab:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+.seg-tabs.count-3 { gap: 6px; padding: 5px; }
+.seg-tabs.count-3 .seg-tab { font-size: 15px; min-height: 52px; padding: 6px 8px; }
+
 .card-flags {
   display: flex;
   flex-wrap: wrap;
@@ -796,34 +825,6 @@ body.shot-score .foot { display: none !important; }
   font-size: 17px;
   font-weight: 600;
 }
-.stack-dots {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin: 16px 0 0;
-  color: var(--ink-dim);
-  font-size: 16px;
-  font-weight: 650;
-  letter-spacing: 0.04em;
-}
-.dots { display: inline-flex; gap: 8px; align-items: center; }
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: rgba(255, 246, 229, 0.28);
-}
-.dot.on {
-  background: var(--gold);
-  box-shadow: 0 0 0 4px rgba(255, 209, 102, 0.18);
-}
-.stack-hint {
-  margin: 8px 0 0;
-  text-align: center;
-  color: var(--ink-dim);
-  font-size: 16px;
-}
 .snap-lock-hint {
   margin: 10px 0 0;
   text-align: center;
@@ -841,30 +842,21 @@ body.shot-score .foot { display: none !important; }
 .pin-actions .btn { width: 100%; }
 .preview-date { margin: 0 0 8px; }
 
-.quest-stack .quest-title { font-size: 32px; margin-bottom: 10px; }
-.quest-stack .quest-prompt { font-size: 24px; margin-bottom: 14px; overflow-wrap: break-word; }
-.quest-stack .powerup { margin-bottom: 16px; }
-.quest-stack.single-only .quest-title { font-size: 36px; }
-.quest-stack.single-only .quest-prompt { font-size: 30px; }
-
 @media (max-height: 900px) and (min-width: 900px) {
-  .stack-intro { font-size: 18px; margin-bottom: 8px; }
-  .stack-deck { --peek-h: 58px; padding-top: var(--peek-h); }
-  .quest-stack .quest-title { font-size: 26px; margin-bottom: 6px; }
-  .quest-stack .quest-prompt { font-size: 19px; line-height: 1.25; margin-bottom: 10px; }
-  .quest-stack .powerup { padding: 10px 12px; margin-bottom: 10px; }
-  .quest-stack .powerup p { font-size: 17px; }
-  .quest-stack .card.quest-card { padding: 16px 20px 18px; }
-  .quest-stack .btn { min-height: 52px; font-size: 20px; padding: 12px 18px; }
+  .quest-area { gap: 8px; }
+  .stack-intro { font-size: 18px; }
+  .caught-banner { font-size: 16px; padding: 8px 12px; }
+  .seg-tab { min-height: 44px; font-size: 15px; padding: 6px 10px; }
+  .seg-tabs.count-3 .seg-tab { font-size: 14px; min-height: 42px; }
+  .quest-area .quest-title { font-size: 26px; margin-bottom: 6px; }
+  .quest-area .quest-prompt { font-size: 19px; line-height: 1.25; margin-bottom: 10px; }
+  .quest-area .powerup { padding: 10px 12px; margin-bottom: 10px; }
+  .quest-area .powerup p { font-size: 17px; }
+  .quest-area .card.quest-card { padding: 16px 20px 18px; }
+  .quest-area .btn { min-height: 52px; font-size: 20px; padding: 12px 18px; }
   .badge { font-size: 13px; padding: 4px 10px; min-height: 26px; }
   .quest-date { font-size: 15px; }
-  .stack-dots { margin-top: 10px; font-size: 14px; }
-  .stack-hint, .snap-lock-hint { font-size: 15px; margin-top: 6px; }
-  .quest-stack .sheet-front {
-    display: flex;
-    flex-direction: column;
-  }
-  .quest-stack .sheet-front .btn { flex-shrink: 0; }
+  .snap-lock-hint { font-size: 15px; margin-top: 6px; }
 }
 
 body.shot-backfill .install-tip,

@@ -1,5 +1,5 @@
 /* Ragnar's Space Quest — cache the app shell, badges, and mission alerts. */
-const CACHE = "ragnar-quest-v13";
+const CACHE = "ragnar-quest-v14";
 const TZ = "America/Regina";
 const DB_NAME = "ragnar-quest";
 const DB_VER = 2;

@@ -23,6 +23,7 @@
   let uploadNoteState = null;
   let pendingQuestDate = null;
   let stackViewIndex = 0;
+  let caughtUpNotice = null;
   let permissionWatcherBound = false;
   let refreshGesturesBound = false;
   const DATA_POLL_MS = 5 * 60 * 1000;
@@ -170,6 +171,28 @@
     const [y, m, d] = parts;
     return new Intl.DateTimeFormat("en-US", {
       timeZone: TZ,
+      month: "short",
+      day: "numeric",
+    }).format(new Date(Date.UTC(y, m - 1, d, 18)));
+  }
+
+  function weekdayLong(iso) {
+    const parts = String(iso || "").split("-").map(Number);
+    if (parts.length !== 3 || parts.some((n) => !n)) return String(iso || "");
+    const [y, m, d] = parts;
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: TZ,
+      weekday: "long",
+    }).format(new Date(Date.UTC(y, m - 1, d, 18)));
+  }
+
+  function weekdayShortDate(iso) {
+    const parts = String(iso || "").split("-").map(Number);
+    if (parts.length !== 3 || parts.some((n) => !n)) return shortPageDate(iso);
+    const [y, m, d] = parts;
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: TZ,
+      weekday: "short",
       month: "short",
       day: "numeric",
     }).format(new Date(Date.UTC(y, m - 1, d, 18)));
@@ -394,9 +417,9 @@
     const today = effectiveToday();
     const planet = planetNameFor(date, quest);
     const allowed = snapAllowed(date);
-    const locked = !allowed && date === today && kind !== "catchup";
+    const locked = !allowed;
     const topCatchup = stackCards().find((c) => c.kind === "catchup");
-    const lockHint = locked && topCatchup
+    const lockHint = locked && topCatchup && topCatchup.date !== date
       ? `Finish your ${shortPageDate(topCatchup.date)} page first`
       : "";
     const kicker = kind === "catchup"
@@ -409,18 +432,7 @@
     const dateLabel = kind === "catchup" || kind === "example" || kind === "today"
       ? `<p class="quest-date">${escapeHtml(shortPageDate(date) === shortPageDate(today) && kind !== "catchup" ? formatKidDate(date).replace(/^[^,]+, /, "") : shortPageDate(date) )}</p>`
       : "";
-    /* Prefer a clear short date like "Wed, Dec 2" for catch-up. */
-    const displayDate = (() => {
-      const parts = String(date || "").split("-").map(Number);
-      if (parts.length !== 3 || parts.some((n) => !n)) return shortPageDate(date);
-      const [y, m, d] = parts;
-      return new Intl.DateTimeFormat("en-US", {
-        timeZone: TZ,
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-      }).format(new Date(Date.UTC(y, m - 1, d, 18)));
-    })();
+    const displayDate = weekdayShortDate(date);
     const flagsHtml = `<div class="card-flags">${flags.join("")}<p class="quest-date">${escapeHtml(displayDate)}</p></div>`;
     const btnLabel = `📸 Snap my ${shortPageDate(date)} page`;
     const button = locked
@@ -444,6 +456,45 @@
       ${button}`;
   }
 
+  function catchupIntro(cards) {
+    const catchups = cards.filter((c) => c.kind === "catchup");
+    const hasToday = cards.some((c) => c.kind === "today" || c.kind === "example");
+    if (!catchups.length) return "";
+    if (catchups.length === 1) {
+      const day = weekdayLong(catchups[0].date);
+      return hasToday
+        ? `You have a catch-up page from ${day}. Finish it first, then today’s quest unlocks!`
+        : `You have a catch-up page from ${day}.`;
+    }
+    const days = catchups.map((c) => weekdayLong(c.date));
+    const list = days.length === 2 ? `${days[0]} and ${days[1]}` : days.join(", ");
+    return hasToday
+      ? `You have catch-up pages from ${list}. Finish those first, then today’s quest unlocks!`
+      : `You have catch-up pages from ${list}.`;
+  }
+
+  function tabLabel(card, catchupNumber) {
+    if (card.kind === "catchup") {
+      return {
+        mark: `<span class="seg-mark num" aria-hidden="true">${catchupNumber}</span>`,
+        copy: `<span class="seg-copy"><strong>Catch-up</strong> · ${escapeHtml(weekdayShortDate(card.date))}</span>`,
+        locked: false,
+        aria: `Catch-up, ${weekdayShortDate(card.date)}`,
+      };
+    }
+    const locked = !snapAllowed(card.date);
+    return {
+      mark: locked
+        ? `<span class="seg-mark lock" aria-hidden="true">🔒</span>`
+        : `<span class="seg-mark" aria-hidden="true">🚀</span>`,
+      copy: `<span class="seg-copy"><strong>Today</strong> · ${escapeHtml(weekdayShortDate(card.date))}</span>`,
+      locked,
+      aria: locked
+        ? `Today, ${weekdayShortDate(card.date)}, locked until catch-up is done`
+        : `Today, ${weekdayShortDate(card.date)}`,
+    };
+  }
+
   function renderQuest() {
     const area = $("questArea") || $("questCard");
     if (!area) return;
@@ -456,8 +507,9 @@
       const start = data.cycle && data.cycle.start;
       const beforeStart = start && today < start;
       const planet = (data.planets || []).find((p) => p.date === today);
+      const banner = caughtBannerHtml();
       if (doneToday && todayQ) {
-        area.innerHTML = `<section class="card quest-card" id="questCard">
+        area.innerHTML = `${banner}<section class="card quest-card" id="questCard">
           <div class="done-banner">Mission complete — ${escapeHtml((planet && planet.name) || "today’s planet")} is lit!</div>
           <p class="kicker">Today’s Quest${planet ? " · " + escapeHtml(planet.name) : ""}</p>
           <h2 class="quest-title">${escapeHtml(todayQ.title || "Write your page")}</h2>
@@ -465,7 +517,7 @@
         </section>`;
         return;
       }
-      area.innerHTML = `<section class="card quest-card" id="questCard">
+      area.innerHTML = `${banner}<section class="card quest-card" id="questCard">
         <div class="waiting">
           <p class="kicker">Today’s Quest</p>
           <h2>${beforeStart ? "Your voyage starts soon" : "A new quest is on its way"}</h2>
@@ -478,44 +530,29 @@
     }
 
     if (stackViewIndex >= cards.length) stackViewIndex = 0;
-    const front = cards[stackViewIndex] || cards[0];
-    const behind = cards[stackViewIndex + 1] || (stackViewIndex > 0 ? cards[0] : null);
-    const multi = cards.length > 1;
-    const intro = multi
-      ? (cards[0].kind === "catchup"
-        ? `Two missions are ready! Start with the card on top — that’s ${shortPageDate(cards[0].date)}’s catch-up.`
-        : "")
-      : (front.kind === "catchup"
-        ? `Yesterday’s quest is still here. Snap your ${shortPageDate(front.date)} page when you’re ready.`
-        : "");
-    const hint = multi
-      ? (stackViewIndex === 0
-        ? "Swipe or tap the tab above to peek at the next quest."
-        : "Tap the tab above to go back, or snap the card on top when it’s unlocked.")
+    if (stackViewIndex < 0) stackViewIndex = 0;
+    const selected = cards[stackViewIndex] || cards[0];
+    const showTabs = cards.length > 1;
+    const intro = catchupIntro(cards);
+    const banner = caughtBannerHtml();
+    let catchupNumber = 0;
+    const tabsHtml = showTabs
+      ? `<div class="seg-tabs count-${cards.length}" role="tablist" aria-label="Which quest to look at" style="--tab-count:${cards.length}">
+        ${cards.map((card, i) => {
+          if (card.kind === "catchup") catchupNumber += 1;
+          const label = tabLabel(card, catchupNumber);
+          const on = i === stackViewIndex;
+          const lockedCls = label.locked ? " locked" : "";
+          return `<button type="button" class="seg-tab${on ? " on" : ""}${lockedCls}" role="tab" id="questTab-${card.date}" data-index="${i}" aria-selected="${on ? "true" : "false"}" aria-controls="questCard" aria-label="${escapeHtml(label.aria)}">${label.mark}${label.copy}</button>`;
+        }).join("")}
+      </div>`
       : "";
-    const dots = multi
-      ? `<div class="stack-dots"><span class="dots" aria-hidden="true">${cards.map((_, i) => `<span class="dot${i === stackViewIndex ? " on" : ""}"></span>`).join("")}</span><span>${stackViewIndex + 1} of ${cards.length}</span></div>
-         ${hint ? `<p class="stack-hint">${escapeHtml(hint)}</p>` : ""}`
-      : "";
-
-    const peekLabel = behind
-      ? (behind.kind === "catchup" ? `Peek at the ${shortPageDate(behind.date)} catch-up` : "Peek at today’s quest")
-      : "Peek at the next quest";
-    const backHtml = multi && behind
-      ? `<button type="button" class="peek-hit" data-peek="1" aria-label="${escapeHtml(peekLabel)}"></button>
-         <article class="card quest-card quest-sheet sheet-back" aria-hidden="true">${questSheetHtml(behind, { back: true })}</article>`
-      : "";
-    const frontHtml = `<article class="card quest-card quest-sheet sheet-front" aria-label="${front.kind === "catchup" ? "Catch-up quest, on top" : "Today’s quest"}">${questSheetHtml(front, { showNote: true })}</article>`;
 
     area.innerHTML = `
       ${intro ? `<p class="stack-intro">${escapeHtml(intro)}</p>` : ""}
-      <div class="quest-stack${multi ? "" : " single-only"}" id="questStack">
-        <div class="stack-deck${multi ? "" : " single"}" id="stackDeck">
-          ${backHtml}
-          ${frontHtml}
-        </div>
-        ${dots}
-      </div>`;
+      ${banner}
+      ${tabsHtml}
+      <section class="card quest-card" id="questCard" role="tabpanel" aria-labelledby="questTab-${selected.date}">${questSheetHtml(selected, { showNote: true })}</section>`;
 
     area.querySelectorAll(".snap-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -527,19 +564,14 @@
         $("pagePhoto").click();
       });
     });
-    const peek = area.querySelector(".peek-hit");
-    if (peek) {
-      peek.addEventListener("click", (ev) => {
-        ev.preventDefault();
-        ev.stopPropagation();
-        const next = stackViewIndex >= cards.length - 1
-          ? Math.max(0, stackViewIndex - 1)
-          : stackViewIndex + 1;
-        switchStackView(next, cards.length);
+    area.querySelectorAll(".seg-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = Number(btn.getAttribute("data-index"));
+        if (!Number.isFinite(next) || next === stackViewIndex) return;
+        stackViewIndex = next;
+        renderQuest();
       });
-    }
-    const deck = $("stackDeck");
-    if (deck && multi) bindStackSwipe(deck, cards.length);
+    });
     const note = $("uploadNote");
     if (note && uploadNoteState) {
       note.className = uploadNoteState.className;
@@ -547,48 +579,20 @@
     }
   }
 
-  function switchStackView(nextIndex, count) {
-    const max = Math.max(0, (count || 1) - 1);
-    const next = Math.max(0, Math.min(max, nextIndex));
-    if (next === stackViewIndex) return;
-    stackViewIndex = next;
-    const apply = () => renderQuest();
-    if (typeof document.startViewTransition === "function") {
-      document.startViewTransition(apply);
-      return;
+  function caughtBannerHtml() {
+    if (!caughtUpNotice || !caughtUpNotice.date) return "";
+    const when = shortPageDate(caughtUpNotice.date);
+    const remaining = stackCards();
+    const next = remaining[0];
+    let detail = "";
+    if (next && (next.kind === "today" || next.kind === "example")) {
+      detail = " Today’s quest is unlocked, and your streak is still going.";
+    } else if (next && next.kind === "catchup") {
+      detail = ` Your ${shortPageDate(next.date)} page is next.`;
+    } else {
+      detail = " Your streak is still going.";
     }
-    apply();
-    const deck = $("stackDeck");
-    if (deck) {
-      deck.classList.remove("is-entering");
-      void deck.offsetWidth;
-      deck.classList.add("is-entering");
-      const done = () => deck.classList.remove("is-entering");
-      deck.addEventListener("animationend", done, { once: true });
-      setTimeout(done, 400);
-    }
-  }
-
-  function bindStackSwipe(deck, count) {
-    let startX = null;
-    const onStart = (ev) => {
-      const t = ev.touches && ev.touches[0];
-      startX = t ? t.clientX : ev.clientX;
-    };
-    const onEnd = (ev) => {
-      if (startX == null) return;
-      const t = ev.changedTouches && ev.changedTouches[0];
-      const x = t ? t.clientX : ev.clientX;
-      const dx = x - startX;
-      startX = null;
-      if (Math.abs(dx) < 40) return;
-      const next = dx < 0
-        ? Math.min(count - 1, stackViewIndex + 1)
-        : Math.max(0, stackViewIndex - 1);
-      switchStackView(next, count);
-    };
-    deck.addEventListener("touchstart", onStart, { passive: true });
-    deck.addEventListener("touchend", onEnd);
+    return `<div class="caught-banner" role="status"><span class="caught-check" aria-hidden="true">✓</span><p><strong>${escapeHtml(when)} caught up.</strong>${escapeHtml(detail)}</p></div>`;
   }
 
   function renderStrengths() {
@@ -1528,20 +1532,18 @@
   function playCelebration(date) {
     const planet = (data.planets || []).find((p) => p.date === date);
     const lv = currentLevel();
-    const remaining = stackCards();
-    const next = remaining[0];
-    if (next) {
-      const nextIsToday = next.date === effectiveToday();
-      $("celeTitle").textContent = `${shortPageDate(date)} done!`;
-      $("celeDetail").textContent = nextIsToday
-        ? "Today’s quest is next."
-        : `Your ${shortPageDate(next.date)} page is next.`;
-    } else {
-      $("celeTitle").textContent = "You did it!";
-      $("celeDetail").textContent = planet
-        ? `${planet.name} is lit. Your page is on its way to the family journal.`
-        : "Your page is on its way to the family journal.";
+    const wasCatchup = date < effectiveToday();
+    if (wasCatchup) {
+      caughtUpNotice = { date };
+      stackViewIndex = 0;
+      renderQuest();
+      return;
     }
+    caughtUpNotice = null;
+    $("celeTitle").textContent = "You did it!";
+    $("celeDetail").textContent = planet
+      ? `${planet.name} is lit. Your page is on its way to the family journal.`
+      : "Your page is on its way to the family journal.";
     $("celeAwards").innerHTML = `
       <span class="award-pill">⭐ +${STARS_PER_PAGE} stars</span>
       <span class="award-pill">✨ +${XP_PER_PAGE} XP</span>
