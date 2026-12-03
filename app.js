@@ -426,9 +426,9 @@
       ? `Catch-up Quest${planet ? " · " + planet : ""}`
       : `Today’s Quest${planet ? " · " + planet : ""}`;
     const flags = [];
-    if (kind === "catchup") flags.push(`<span class="badge catchup">Catch-up</span>`);
-    if (kind === "example") flags.push(`<span class="badge example">Example</span>`);
-    if (kind === "today" || kind === "example") flags.push(`<span class="badge today">Today</span>`);
+    if (kind === "catchup") flags.push(`<span class="card-flag catchup">Catch-up</span>`);
+    if (kind === "example") flags.push(`<span class="card-flag example">Example</span>`);
+    if (kind === "today" || kind === "example") flags.push(`<span class="card-flag today">Today</span>`);
     const dateLabel = kind === "catchup" || kind === "example" || kind === "today"
       ? `<p class="quest-date">${escapeHtml(shortPageDate(date) === shortPageDate(today) && kind !== "catchup" ? formatKidDate(date).replace(/^[^,]+, /, "") : shortPageDate(date) )}</p>`
       : "";
@@ -746,7 +746,7 @@
     const have = new Set(state.awardedBadges || []);
     $("badges").innerHTML = (data.badges || []).map((b) => {
       const on = have.has(b.id);
-      return `<li class="badge ${on ? "" : "locked"}">
+      return `<li class="badge ${on ? "earned" : "locked"}">
         <span class="emo">${b.emoji || "🏅"}</span>
         <span class="bname">${escapeHtml(b.name)}</span>
         <span class="bhint">${on ? "You earned this!" : escapeHtml(b.hint || "")}</span>
