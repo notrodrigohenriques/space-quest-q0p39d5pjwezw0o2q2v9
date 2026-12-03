@@ -490,8 +490,8 @@
         : "");
     const hint = multi
       ? (stackViewIndex === 0
-        ? "Swipe or tap the card underneath to peek at the next quest."
-        : "Swipe back, or snap the card on top when it’s unlocked.")
+        ? "Swipe or tap the tab above to peek at the next quest."
+        : "Tap the tab above to go back, or snap the card on top when it’s unlocked.")
       : "";
     const dots = multi
       ? `<div class="stack-dots"><span class="dots" aria-hidden="true">${cards.map((_, i) => `<span class="dot${i === stackViewIndex ? " on" : ""}"></span>`).join("")}</span><span>${stackViewIndex + 1} of ${cards.length}</span></div>
@@ -527,14 +527,15 @@
         $("pagePhoto").click();
       });
     });
-    const peek = area.querySelector(".peek-hit, .sheet-back");
+    const peek = area.querySelector(".peek-hit");
     if (peek) {
       peek.addEventListener("click", (ev) => {
         ev.preventDefault();
         ev.stopPropagation();
-        if (stackViewIndex >= cards.length - 1) stackViewIndex = Math.max(0, stackViewIndex - 1);
-        else stackViewIndex += 1;
-        renderQuest();
+        const next = stackViewIndex >= cards.length - 1
+          ? Math.max(0, stackViewIndex - 1)
+          : stackViewIndex + 1;
+        switchStackView(next, cards.length);
       });
     }
     const deck = $("stackDeck");
@@ -543,6 +544,28 @@
     if (note && uploadNoteState) {
       note.className = uploadNoteState.className;
       note.textContent = uploadNoteState.text;
+    }
+  }
+
+  function switchStackView(nextIndex, count) {
+    const max = Math.max(0, (count || 1) - 1);
+    const next = Math.max(0, Math.min(max, nextIndex));
+    if (next === stackViewIndex) return;
+    stackViewIndex = next;
+    const apply = () => renderQuest();
+    if (typeof document.startViewTransition === "function") {
+      document.startViewTransition(apply);
+      return;
+    }
+    apply();
+    const deck = $("stackDeck");
+    if (deck) {
+      deck.classList.remove("is-entering");
+      void deck.offsetWidth;
+      deck.classList.add("is-entering");
+      const done = () => deck.classList.remove("is-entering");
+      deck.addEventListener("animationend", done, { once: true });
+      setTimeout(done, 400);
     }
   }
 
@@ -559,9 +582,10 @@
       const dx = x - startX;
       startX = null;
       if (Math.abs(dx) < 40) return;
-      if (dx < 0) stackViewIndex = Math.min(count - 1, stackViewIndex + 1);
-      else stackViewIndex = Math.max(0, stackViewIndex - 1);
-      renderQuest();
+      const next = dx < 0
+        ? Math.min(count - 1, stackViewIndex + 1)
+        : Math.max(0, stackViewIndex - 1);
+      switchStackView(next, count);
     };
     deck.addEventListener("touchstart", onStart, { passive: true });
     deck.addEventListener("touchend", onEnd);
