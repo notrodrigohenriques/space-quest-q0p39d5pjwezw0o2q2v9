@@ -72,7 +72,7 @@
     </section>
     <p class="alerts-on" id="alertsOn" hidden>Mission alerts on ✅</p>
 
-    <section class="card quest-card" id="questCard"></section>
+    <div class="quest-area" id="questArea"></div>
 
     <section class="split">
       <article class="card soft">
@@ -101,7 +101,7 @@
 
   <footer class="foot">
     <button type="button" class="btn ghost grownups-btn" id="grownupsBtn">Grown-ups</button>
-    <p class="grownups-hint">Tap here to set a PIN and mark a quest done if the camera can’t be used.</p>
+    <p class="grownups-hint">Tap here to set a PIN, mark a quest done if the camera can’t be used, or skip a missed day without breaking the streak.</p>
     <p class="fineprint">First name only · writing quest · offline ready</p>
   </footer>
   </div>
@@ -133,7 +133,7 @@
     <div class="modal">
       <h2>Does this look good?</h2>
       <img id="previewImage" alt="Your journal page">
-      <p class="muted">If the writing is easy to see, you’re ready.</p>
+      <p class="muted preview-date" id="previewDateNote">If the writing is easy to see, you’re ready.</p>
       <div class="row">
         <button type="button" class="btn ghost" id="retakeBtn">Try again</button>
         <button type="button" class="btn primary" id="confirmBtn">Looks good!</button>
@@ -157,6 +157,7 @@
       <h2 id="pinTitle">Grown-ups</h2>
       <p class="muted" id="pinHelp">Enter the 4-digit PIN to mark a quest done if the camera cannot be used.</p>
       <input id="pinInput" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="••••">
+      <div id="pinActions" class="pin-actions" hidden></div>
       <p class="error" id="pinError" hidden></p>
       <div class="row">
         <button type="button" class="btn ghost" id="pinCancel">Close</button>

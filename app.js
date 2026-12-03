@@ -21,6 +21,8 @@
   let refreshInFlight = null;
   let lastRefreshAt = 0;
   let uploadNoteState = null;
+  let pendingQuestDate = null;
+  let stackViewIndex = 0;
   let permissionWatcherBound = false;
   let refreshGesturesBound = false;
   const DATA_POLL_MS = 5 * 60 * 1000;
@@ -67,8 +69,7 @@
   }
 
   function openQuestPending() {
-    const today = effectiveToday();
-    return Boolean(approvedQuestFor(today) && !isCompleted(today));
+    return stackCards().length > 0;
   }
 
   function badgeCountForToday() {
@@ -89,7 +90,7 @@
   }
 
   function emptyProgress() {
-    return { xp: 0, stars: 0, streak: 0, lastCompletedDate: null, completed: {}, awardedBadges: [] };
+    return { xp: 0, stars: 0, streak: 0, lastCompletedDate: null, completed: {}, excused: {}, awardedBadges: [] };
   }
 
   function mergeProgress(server, local, demo) {
@@ -101,6 +102,7 @@
       streak: Math.max(s.streak || 0, l.streak || 0),
       lastCompletedDate: laterDate(s.lastCompletedDate, l.lastCompletedDate),
       completed: { ...(s.completed || {}), ...(l.completed || {}) },
+      excused: { ...(s.excused || {}), ...(l.excused || {}) },
       awardedBadges: Array.from(new Set([...(s.awardedBadges || data.awardedBadges || []), ...(l.awardedBadges || [])])),
       pin: l.pin || null,
     };
@@ -151,6 +153,10 @@
     return Boolean(state.completed && state.completed[date]);
   }
 
+  function isExcused(date) {
+    return Boolean(state.excused && state.excused[date]);
+  }
+
   function addDays(iso, n) {
     const [y, m, d] = iso.split("-").map(Number);
     const dt = new Date(Date.UTC(y, m - 1, d));
@@ -158,17 +164,127 @@
     return dt.toISOString().slice(0, 10);
   }
 
+  function shortPageDate(iso) {
+    const parts = String(iso || "").split("-").map(Number);
+    if (parts.length !== 3 || parts.some((n) => !n)) return String(iso || "");
+    const [y, m, d] = parts;
+    return new Intl.DateTimeFormat("en-US", {
+      timeZone: TZ,
+      month: "short",
+      day: "numeric",
+    }).format(new Date(Date.UTC(y, m - 1, d, 18)));
+  }
+
+  function catchUpDeadline(date) {
+    return addDays(date, 1);
+  }
+
+  function inCatchUpWindow(date, today) {
+    return Boolean(date && today && date < today && today <= catchUpDeadline(date));
+  }
+
+  function isMissedDay(date, today) {
+    if (!date || !today || date >= today) return false;
+    if (isCompleted(date) || isExcused(date)) return false;
+    return Boolean(approvedQuestFor(date));
+  }
+
+  function missedDates(today) {
+    const day = today || effectiveToday();
+    const list = Array.isArray(data.quests) ? data.quests : [];
+    return list
+      .map((q) => q && q.date)
+      .filter((d) => isMissedDay(d, day))
+      .sort();
+  }
+
+  /* Up to 2 most recent misses, oldest of those first. Older ones stay off the stack for Grown-ups. */
+  function stackedMissedDates(today) {
+    const all = missedDates(today);
+    return all.length > 2 ? all.slice(-2) : all;
+  }
+
+  function exampleTodayQuest(today) {
+    if (params.get("shot") !== "backfill2") return null;
+    const planet = (data.planets || []).find((p) => p.date === today);
+    return {
+      date: today,
+      status: "approved",
+      title: "One Thing From Today",
+      prompt: "Pick one thing from today and tell it so someone who missed it can picture it. Write 8 or more sentences. Tell what it looked like, and add a colour, a sound, or what happened next.",
+      powerUp: "Add a colour, a sound, or what happened next, so someone else can picture it.",
+      powerUpName: "Picture It",
+      example: true,
+      planetName: (planet && planet.name) || "Indigo",
+    };
+  }
+
+  function todayQuest(today) {
+    return approvedQuestFor(today) || exampleTodayQuest(today);
+  }
+
+  function stackCards() {
+    const today = effectiveToday();
+    const cards = [];
+    stackedMissedDates(today).forEach((date) => {
+      const quest = approvedQuestFor(date);
+      if (quest) cards.push({ date, quest, kind: "catchup" });
+    });
+    if (!isCompleted(today) && !isExcused(today)) {
+      const quest = todayQuest(today);
+      if (quest) cards.push({ date: today, quest, kind: quest.example ? "example" : "today" });
+    }
+    return cards;
+  }
+
+  function snapAllowed(date) {
+    const cards = stackCards();
+    if (!cards.length) return false;
+    const top = cards[0];
+    return top.date === date && !isCompleted(date);
+  }
+
+  /* Catching up within a day, or skipping a day as excused, keeps the streak. */
   function computeStreak(completed, today) {
-    const set = new Set(Object.keys(completed || {}));
-    let start = set.has(today) ? today : addDays(today, -1);
-    if (!set.has(start)) return 0;
+    const day = today || effectiveToday();
+    const done = completed || (state && state.completed) || {};
+    let cur = done[day] ? day : addDays(day, -1);
     let n = 0;
-    let cur = start;
-    while (set.has(cur)) {
-      n += 1;
-      cur = addDays(cur, -1);
+    let guard = 0;
+    while (guard < 400) {
+      guard += 1;
+      if (done[cur]) {
+        n += 1;
+        cur = addDays(cur, -1);
+        continue;
+      }
+      if (isExcused(cur)) {
+        cur = addDays(cur, -1);
+        continue;
+      }
+      if (inCatchUpWindow(cur, day) && approvedQuestFor(cur)) {
+        cur = addDays(cur, -1);
+        continue;
+      }
+      if (!approvedQuestFor(cur)) {
+        const start = data && data.cycle && data.cycle.start;
+        if (start && cur < start) break;
+        cur = addDays(cur, -1);
+        if (start && cur < start) break;
+        continue;
+      }
+      break;
     }
     return n;
+  }
+
+  function excuseQuest(date) {
+    if (!date || isCompleted(date) || isExcused(date)) return false;
+    if (!approvedQuestFor(date)) return false;
+    state.excused = state.excused || {};
+    state.excused[date] = { at: new Date().toISOString(), source: "parent-pin" };
+    state.streak = computeStreak(state.completed, effectiveToday());
+    return true;
   }
 
   function undoCompletion(date) {
@@ -257,6 +373,8 @@
   }
 
   function renderHud() {
+    if (!$("hud")) return;
+    state.streak = computeStreak(state.completed, effectiveToday());
     const lv = currentLevel();
     $("hud").innerHTML = `
       <div class="chip" title="Level"><strong>Lv ${lv.level}</strong> ${escapeHtml(lv.name)}</div>
@@ -265,47 +383,188 @@
     `;
   }
 
-  function renderQuest() {
+  function planetNameFor(date, quest) {
+    if (quest && quest.planetName) return quest.planetName;
+    const planet = (data.planets || []).find((p) => p.date === date);
+    return (planet && planet.name) || "";
+  }
+
+  function questSheetHtml(card, opts) {
+    const { date, quest, kind } = card;
     const today = effectiveToday();
-    const quest = approvedQuestFor(today);
-    const card = $("questCard");
-    if (!quest) {
-      const start = data.cycle?.start;
+    const planet = planetNameFor(date, quest);
+    const allowed = snapAllowed(date);
+    const locked = !allowed && date === today && kind !== "catchup";
+    const topCatchup = stackCards().find((c) => c.kind === "catchup");
+    const lockHint = locked && topCatchup
+      ? `Finish your ${shortPageDate(topCatchup.date)} page first`
+      : "";
+    const kicker = kind === "catchup"
+      ? `Catch-up Quest${planet ? " · " + planet : ""}`
+      : `Today’s Quest${planet ? " · " + planet : ""}`;
+    const flags = [];
+    if (kind === "catchup") flags.push(`<span class="badge catchup">Catch-up</span>`);
+    if (kind === "example") flags.push(`<span class="badge example">Example</span>`);
+    if (kind === "today" || kind === "example") flags.push(`<span class="badge today">Today</span>`);
+    const dateLabel = kind === "catchup" || kind === "example" || kind === "today"
+      ? `<p class="quest-date">${escapeHtml(shortPageDate(date) === shortPageDate(today) && kind !== "catchup" ? formatKidDate(date).replace(/^[^,]+, /, "") : shortPageDate(date) )}</p>`
+      : "";
+    /* Prefer a clear short date like "Wed, Dec 2" for catch-up. */
+    const displayDate = (() => {
+      const parts = String(date || "").split("-").map(Number);
+      if (parts.length !== 3 || parts.some((n) => !n)) return shortPageDate(date);
+      const [y, m, d] = parts;
+      return new Intl.DateTimeFormat("en-US", {
+        timeZone: TZ,
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      }).format(new Date(Date.UTC(y, m - 1, d, 18)));
+    })();
+    const flagsHtml = `<div class="card-flags">${flags.join("")}<p class="quest-date">${escapeHtml(displayDate)}</p></div>`;
+    const btnLabel = `📸 Snap my ${shortPageDate(date)} page`;
+    const button = locked
+      ? `<button type="button" class="btn primary block" disabled aria-disabled="true">${escapeHtml(btnLabel)}</button>
+         <p class="snap-lock-hint">${escapeHtml(lockHint)}</p>`
+      : `<button type="button" class="btn primary block snap-btn" data-date="${escapeHtml(date)}">${escapeHtml(btnLabel)}</button>
+         ${opts && opts.showNote ? `<p class="upload-note" id="uploadNote"></p>` : ""}`;
+    const role = opts && opts.back ? `button` : undefined;
+    const aria = kind === "catchup"
+      ? `Catch-up quest for ${displayDate}`
+      : `Today’s quest`;
+    return `
+      ${flagsHtml}
+      <p class="kicker">${escapeHtml(kicker)}</p>
+      <h2 class="quest-title">${escapeHtml(quest.title || "Write your page")}</h2>
+      <p class="quest-prompt">${escapeHtml(quest.prompt)}</p>
+      ${quest.powerUp ? `<div class="powerup">
+        <div class="bolt" aria-hidden="true">⚡</div>
+        <p><span class="label">Power-up${quest.powerUpName ? " · " + escapeHtml(quest.powerUpName) : ""}</span>${escapeHtml(quest.powerUp)}</p>
+      </div>` : ""}
+      ${button}`;
+  }
+
+  function renderQuest() {
+    const area = $("questArea") || $("questCard");
+    if (!area) return;
+    const today = effectiveToday();
+    const cards = stackCards();
+    const doneToday = isCompleted(today);
+    const todayQ = todayQuest(today);
+
+    if (!cards.length) {
+      const start = data.cycle && data.cycle.start;
       const beforeStart = start && today < start;
-      card.innerHTML = `
+      const planet = (data.planets || []).find((p) => p.date === today);
+      if (doneToday && todayQ) {
+        area.innerHTML = `<section class="card quest-card" id="questCard">
+          <div class="done-banner">Mission complete — ${escapeHtml((planet && planet.name) || "today’s planet")} is lit!</div>
+          <p class="kicker">Today’s Quest${planet ? " · " + escapeHtml(planet.name) : ""}</p>
+          <h2 class="quest-title">${escapeHtml(todayQ.title || "Write your page")}</h2>
+          <p class="muted">You already turned in today’s page. Nice work, explorer.</p>
+        </section>`;
+        return;
+      }
+      area.innerHTML = `<section class="card quest-card" id="questCard">
         <div class="waiting">
           <p class="kicker">Today’s Quest</p>
           <h2>${beforeStart ? "Your voyage starts soon" : "A new quest is on its way"}</h2>
           <p>${beforeStart
             ? "Your first planet will light up when a quest is ready. Keep your pencil close!"
             : "When today’s quest is ready, it will appear right here."}</p>
-        </div>`;
+        </div>
+      </section>`;
       return;
     }
 
-    const done = isCompleted(today);
-    const planet = (data.planets || []).find((p) => p.date === today);
-    card.innerHTML = `
-      ${done ? `<div class="done-banner">Mission complete — ${escapeHtml(planet?.name || "today’s planet")} is lit!</div>` : ""}
-      <p class="kicker">Today’s Quest${planet ? " · " + escapeHtml(planet.name) : ""}</p>
-      <h2 class="quest-title">${escapeHtml(quest.title || "Write your page")}</h2>
-      <p class="quest-prompt">${escapeHtml(quest.prompt)}</p>
-      <div class="powerup">
-        <div class="bolt" aria-hidden="true">⚡</div>
-        <p><span class="label">Power-up${quest.powerUpName ? " · " + escapeHtml(quest.powerUpName) : ""}</span>${escapeHtml(quest.powerUp || "")}</p>
-      </div>
-      ${done
-        ? `<p class="muted">You already turned in today’s page. Nice work, explorer.</p>`
-        : `<button type="button" class="btn primary block" id="snapBtn">📸 Snap my page!</button>
-           <p class="upload-note" id="uploadNote"></p>`}
-    `;
-    const snap = $("snapBtn");
-    if (snap) snap.addEventListener("click", () => $("pagePhoto").click());
+    if (stackViewIndex >= cards.length) stackViewIndex = 0;
+    const front = cards[stackViewIndex] || cards[0];
+    const behind = cards[stackViewIndex + 1] || (stackViewIndex > 0 ? cards[0] : null);
+    const multi = cards.length > 1;
+    const intro = multi
+      ? (cards[0].kind === "catchup"
+        ? `Two missions are ready! Start with the card on top — that’s ${shortPageDate(cards[0].date)}’s catch-up.`
+        : "")
+      : (front.kind === "catchup"
+        ? `Yesterday’s quest is still here. Snap your ${shortPageDate(front.date)} page when you’re ready.`
+        : "");
+    const hint = multi
+      ? (stackViewIndex === 0
+        ? "Swipe or tap the card underneath to peek at the next quest."
+        : "Swipe back, or snap the card on top when it’s unlocked.")
+      : "";
+    const dots = multi
+      ? `<div class="stack-dots"><span class="dots" aria-hidden="true">${cards.map((_, i) => `<span class="dot${i === stackViewIndex ? " on" : ""}"></span>`).join("")}</span><span>${stackViewIndex + 1} of ${cards.length}</span></div>
+         ${hint ? `<p class="stack-hint">${escapeHtml(hint)}</p>` : ""}`
+      : "";
+
+    const peekLabel = behind
+      ? (behind.kind === "catchup" ? `Peek at the ${shortPageDate(behind.date)} catch-up` : "Peek at today’s quest")
+      : "Peek at the next quest";
+    const backHtml = multi && behind
+      ? `<button type="button" class="peek-hit" data-peek="1" aria-label="${escapeHtml(peekLabel)}"></button>
+         <article class="card quest-card quest-sheet sheet-back" aria-hidden="true">${questSheetHtml(behind, { back: true })}</article>`
+      : "";
+    const frontHtml = `<article class="card quest-card quest-sheet sheet-front" aria-label="${front.kind === "catchup" ? "Catch-up quest, on top" : "Today’s quest"}">${questSheetHtml(front, { showNote: true })}</article>`;
+
+    area.innerHTML = `
+      ${intro ? `<p class="stack-intro">${escapeHtml(intro)}</p>` : ""}
+      <div class="quest-stack${multi ? "" : " single-only"}" id="questStack">
+        <div class="stack-deck${multi ? "" : " single"}" id="stackDeck">
+          ${backHtml}
+          ${frontHtml}
+        </div>
+        ${dots}
+      </div>`;
+
+    area.querySelectorAll(".snap-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const date = btn.getAttribute("data-date");
+        if (!snapAllowed(date)) return;
+        pendingQuestDate = date;
+        const note = $("previewDateNote");
+        if (note) note.textContent = `If the writing is easy to see, you’re ready. This will be saved as your ${shortPageDate(date)} page.`;
+        $("pagePhoto").click();
+      });
+    });
+    const peek = area.querySelector(".peek-hit, .sheet-back");
+    if (peek) {
+      peek.addEventListener("click", (ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (stackViewIndex >= cards.length - 1) stackViewIndex = Math.max(0, stackViewIndex - 1);
+        else stackViewIndex += 1;
+        renderQuest();
+      });
+    }
+    const deck = $("stackDeck");
+    if (deck && multi) bindStackSwipe(deck, cards.length);
     const note = $("uploadNote");
     if (note && uploadNoteState) {
       note.className = uploadNoteState.className;
       note.textContent = uploadNoteState.text;
     }
+  }
+
+  function bindStackSwipe(deck, count) {
+    let startX = null;
+    const onStart = (ev) => {
+      const t = ev.touches && ev.touches[0];
+      startX = t ? t.clientX : ev.clientX;
+    };
+    const onEnd = (ev) => {
+      if (startX == null) return;
+      const t = ev.changedTouches && ev.changedTouches[0];
+      const x = t ? t.clientX : ev.clientX;
+      const dx = x - startX;
+      startX = null;
+      if (Math.abs(dx) < 40) return;
+      if (dx < 0) stackViewIndex = Math.min(count - 1, stackViewIndex + 1);
+      else stackViewIndex = Math.max(0, stackViewIndex - 1);
+      renderQuest();
+    };
+    deck.addEventListener("touchstart", onStart, { passive: true });
+    deck.addEventListener("touchend", onEnd);
   }
 
   function renderStrengths() {
@@ -321,11 +580,13 @@
     const planets = data.planets || [];
     $("planetMap").innerHTML = planets.map((p) => {
       const done = isCompleted(p.date);
+      const skipped = isExcused(p.date);
       const locked = p.date > today && !done;
       const isToday = p.date === today;
-      const cls = ["planet", done ? "done" : "", locked ? "locked" : "", isToday ? "today" : ""]
+      const missed = isMissedDay(p.date, today);
+      const cls = ["planet", done ? "done" : "", locked ? "locked" : "", isToday ? "today" : "", skipped ? "skipped" : ""]
         .filter(Boolean).join(" ");
-      const label = locked ? "Not yet" : done ? "Lit! · tap" : isToday ? "Today" : p.name;
+      const label = locked ? "Not yet" : done ? "Lit! · tap" : skipped ? "Skipped" : missed ? "Catch-up" : isToday ? "Today" : p.name;
       const inner = `
         <span class="orb" style="background:${p.color}" aria-hidden="true">${done ? "★" : isToday ? "🚀" : locked ? "•" : ""}</span>
         <span class="pname">${escapeHtml(p.name)}</span>
@@ -646,6 +907,11 @@
       document.body.classList.add("shot-score");
       const date = params.get("date") || state.lastCompletedDate || effectiveToday();
       if (isCompleted(date)) openScoreCard(date);
+    }
+    if (shot === "backfill" || shot === "backfill2") {
+      document.body.classList.add("shot-backfill");
+      const tip = $("installTip");
+      if (tip) tip.hidden = true;
     }
     if (demoMode === "snap") {
       $("previewImage").src = "./icons/sample-page.jpg";
@@ -1100,6 +1366,7 @@
         tx.objectStore("appState").put({
           key: "progress",
           completed: (state && state.completed) || {},
+          excused: (state && state.excused) || {},
           updatedAt: new Date().toISOString(),
         });
         tx.oncomplete = resolve;
@@ -1195,24 +1462,26 @@
 
   async function confirmPhoto() {
     if (!pendingBlob) return;
-    const today = effectiveToday();
-    const quest = approvedQuestFor(today);
-    if (!quest) return;
+    const date = pendingQuestDate || (stackCards()[0] && stackCards()[0].date);
+    const quest = date && (approvedQuestFor(date) || (todayQuest(date) && date === effectiveToday() ? todayQuest(date) : null));
+    if (!date || !quest || quest.example || !snapAllowed(date)) return;
     $("confirmBtn").disabled = true;
-    const id = `${today}-${Date.now()}`;
+    const id = `${date}-${Date.now()}`;
     const record = {
       id,
-      date: today,
+      date,
       createdAt: new Date().toISOString(),
       type: pendingBlob.type || "image/jpeg",
       blob: pendingBlob,
       status: "pending",
     };
     await savePhotoRecord(record);
-    completeQuest(today, "photo");
+    completeQuest(date, "photo");
     hidePreview();
     $("confirmBtn").disabled = false;
-    playCelebration(today);
+    pendingQuestDate = null;
+    stackViewIndex = 0;
+    playCelebration(date);
     uploadWithRetry(record);
   }
 
@@ -1235,10 +1504,20 @@
   function playCelebration(date) {
     const planet = (data.planets || []).find((p) => p.date === date);
     const lv = currentLevel();
-    $("celeTitle").textContent = "You did it!";
-    $("celeDetail").textContent = planet
-      ? `${planet.name} is lit. Your page is on its way to the family journal.`
-      : "Your page is on its way to the family journal.";
+    const remaining = stackCards();
+    const next = remaining[0];
+    if (next) {
+      const nextIsToday = next.date === effectiveToday();
+      $("celeTitle").textContent = `${shortPageDate(date)} done!`;
+      $("celeDetail").textContent = nextIsToday
+        ? "Today’s quest is next."
+        : `Your ${shortPageDate(next.date)} page is next.`;
+    } else {
+      $("celeTitle").textContent = "You did it!";
+      $("celeDetail").textContent = planet
+        ? `${planet.name} is lit. Your page is on its way to the family journal.`
+        : "Your page is on its way to the family journal.";
+    }
     $("celeAwards").innerHTML = `
       <span class="award-pill">⭐ +${STARS_PER_PAGE} stars</span>
       <span class="award-pill">✨ +${XP_PER_PAGE} XP</span>
@@ -1346,15 +1625,20 @@
     const help = $("pinHelp");
     const title = $("pinTitle");
     const err = $("pinError");
+    const actions = $("pinActions");
     if (err) {
       err.hidden = true;
       err.textContent = "";
     }
     const undoBtn = $("pinUndo");
     if (undoBtn) undoBtn.hidden = true;
+    if (actions) {
+      actions.hidden = true;
+      actions.innerHTML = "";
+    }
     if (pinUiMode === "saved") {
       title.textContent = "PIN saved";
-      help.textContent = "This PIN stays on this iPad only. Open Grown-ups again if you need to mark a quest done without the camera.";
+      help.textContent = "This PIN stays on this iPad only. Open Grown-ups again if you need to mark a quest done, or skip a missed day, without the camera.";
       input.value = "";
       input.hidden = true;
       ok.hidden = false;
@@ -1366,6 +1650,12 @@
       input.hidden = true;
       ok.hidden = true;
       if (undoBtn) undoBtn.hidden = false;
+    } else if (pinUiMode === "manage") {
+      title.textContent = "Grown-ups";
+      input.value = "";
+      input.hidden = true;
+      ok.hidden = true;
+      renderGrownupActions();
     } else {
       input.hidden = false;
       input.value = "";
@@ -1373,23 +1663,85 @@
       ok.textContent = "Continue";
       if (pinUiMode === "enter") {
         title.textContent = "Grown-ups";
-        help.textContent = "Enter the 4-digit PIN to mark today’s quest done if the camera cannot be used.";
+        help.textContent = "Enter the 4-digit PIN to mark a quest done if the camera cannot be used, or to skip a missed day without breaking the streak.";
       } else {
         title.textContent = "Set a grown-up PIN";
-        help.textContent = "Choose a 4-digit PIN. It stays on this iPad only. Use it if the camera cannot snap a page.";
+        help.textContent = "Choose a 4-digit PIN. It stays on this iPad only. Use it if the camera cannot snap a page, or to skip a missed day.";
       }
     }
     $("pinOverlay").hidden = false;
-    if (pinUiMode !== "saved") {
+    if (pinUiMode === "enter" || pinUiMode === "set") {
       setTimeout(() => {
         try { input.focus({ preventScroll: true }); } catch (err) { input.focus(); }
       }, 150);
     }
   }
 
+  function renderGrownupActions() {
+    const help = $("pinHelp");
+    const actions = $("pinActions");
+    const today = effectiveToday();
+    const missed = missedDates(today);
+    const todayQ = approvedQuestFor(today);
+    if (!actions) return;
+    const bits = [];
+    if (missed.length) {
+      help.textContent = "Skip a missed day to take it off the stack without breaking the streak. You can also mark it done if the page was written but the camera cannot be used.";
+      missed.forEach((date) => {
+        const q = approvedQuestFor(date);
+        const title = (q && q.title) || "quest";
+        bits.push(`<p class="muted">${escapeHtml(shortPageDate(date))} · ${escapeHtml(title)}</p>`);
+        bits.push(`<button type="button" class="btn ghost" data-grownup="done" data-date="${escapeHtml(date)}">Mark ${escapeHtml(shortPageDate(date))} done, no photo</button>`);
+        bits.push(`<button type="button" class="btn ghost" data-grownup="excuse" data-date="${escapeHtml(date)}">Skip ${escapeHtml(shortPageDate(date))} (keeps the streak)</button>`);
+      });
+    } else if (todayQ && isCompleted(today)) {
+      help.textContent = "Today’s quest is already marked done. You can undo that if it was a mistake.";
+    } else if (todayQ && !isCompleted(today) && snapAllowed(today)) {
+      help.textContent = "You can mark today’s quest done if the camera cannot be used.";
+    } else if (todayQ && !isCompleted(today)) {
+      help.textContent = "Today’s Snap stays locked until the catch-up is done or skipped.";
+    } else {
+      help.textContent = "There’s no missed day or approved quest to mark or skip right now.";
+    }
+    if (todayQ && !isCompleted(today) && snapAllowed(today)) {
+      bits.push(`<button type="button" class="btn primary" data-grownup="done" data-date="${escapeHtml(today)}">Mark today done, no photo</button>`);
+    }
+    if (todayQ && isCompleted(today)) {
+      bits.push(`<button type="button" class="btn ghost" data-grownup="undo" data-date="${escapeHtml(today)}">Undo today’s mark</button>`);
+    }
+    actions.innerHTML = bits.join("");
+    actions.hidden = bits.length === 0;
+    actions.querySelectorAll("[data-grownup]").forEach((btn) => {
+      btn.addEventListener("click", () => onGrownupAction(btn.getAttribute("data-grownup"), btn.getAttribute("data-date")));
+    });
+  }
+
+  function onGrownupAction(action, date) {
+    if (action === "excuse") {
+      if (excuseQuest(date)) afterStateChange();
+      $("pinOverlay").hidden = true;
+      return;
+    }
+    if (action === "done") {
+      if (!approvedQuestFor(date) || isCompleted(date)) return;
+      $("pinOverlay").hidden = true;
+      completeQuest(date, "parent-pin");
+      playCelebration(date);
+      return;
+    }
+    if (action === "undo") {
+      if (undoCompletion(date)) afterStateChange();
+      $("pinOverlay").hidden = true;
+    }
+  }
+
   function handlePin() {
     const err = $("pinError");
     if (pinUiMode === "saved") {
+      $("pinOverlay").hidden = true;
+      return;
+    }
+    if (pinUiMode === "manage" || pinUiMode === "undo") {
       $("pinOverlay").hidden = true;
       return;
     }
@@ -1416,24 +1768,8 @@
       }
       return;
     }
-    const today = effectiveToday();
-    const quest = approvedQuestFor(today);
-    if (!quest) {
-      if (err) {
-        err.hidden = false;
-        err.textContent = "There’s no approved quest to mark done today.";
-      }
-      $("pinInput").value = "";
-      return;
-    }
-    if (isCompleted(today)) {
-      pinUiMode = "undo";
-      showPinDialog();
-      return;
-    }
-    $("pinOverlay").hidden = true;
-    completeQuest(today, "parent-pin");
-    playCelebration(today);
+    pinUiMode = "manage";
+    showPinDialog();
   }
 
   function handleUndoDone() {

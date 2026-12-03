@@ -62,7 +62,7 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: rgba(255, 209,
 @keyframes drift { to { transform: scale(1.3) rotate(12deg) translate3d(-2%, -3%, 0); } }
 
 header, main, footer { position: relative; z-index: 1; }
-main { max-width: 880px; margin: 0 auto; display: grid; gap: 22px; }
+main { max-width: 880px; margin: 0 auto; display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
 .top {
   max-width: 880px;
   margin: 0 auto 20px;
@@ -636,3 +636,167 @@ body.shot-score .foot { display: none !important; }
 .guide-label { fill: var(--gold); font-size: 11px; font-weight: 650; font-family: inherit; }
 .axis-label { fill: var(--ink-dim); font-size: 10px; font-family: inherit; }
 .score-dot { fill: var(--sky); stroke: #0a0e2a; stroke-width: 2; }
+
+/* Stacked catch-up quest cards */
+.quest-area { min-width: 0; width: 100%; max-width: 100%; }
+.stack-intro {
+  margin: 0 0 14px;
+  font-size: 22px;
+  line-height: 1.35;
+  color: var(--ink);
+  overflow-wrap: break-word;
+}
+.stack-intro strong { color: var(--gold); }
+.quest-stack { position: relative; }
+.stack-deck {
+  position: relative;
+  padding-top: 78px;
+  padding-right: 20px;
+  padding-bottom: 6px;
+}
+.stack-deck.single { padding-top: 0; padding-right: 0; }
+.quest-sheet { width: auto; max-width: 100%; box-sizing: border-box; }
+.sheet-back {
+  width: auto;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 20px;
+  z-index: 1;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+  background:
+    linear-gradient(180deg, rgba(80, 48, 140, 0.55), rgba(22, 28, 68, 0.88)),
+    var(--card);
+  cursor: pointer;
+}
+.sheet-front { position: relative; z-index: 2; }
+.peek-hit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 20px;
+  height: 78px;
+  z-index: 5;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+@media (max-height: 900px) and (min-width: 900px) {
+  .peek-hit { height: 56px; }
+}
+.card-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 10px;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  min-height: 32px;
+}
+.badge.catchup {
+  background: rgba(255, 209, 102, 0.2);
+  border: 1px solid rgba(255, 209, 102, 0.55);
+  color: var(--gold);
+}
+.badge.example {
+  background: rgba(196, 181, 253, 0.18);
+  border: 1px solid rgba(196, 181, 253, 0.45);
+  color: #e4dcff;
+}
+.badge.today {
+  background: rgba(126, 200, 255, 0.16);
+  border: 1px solid rgba(126, 200, 255, 0.4);
+  color: var(--sky);
+}
+.quest-date {
+  margin: 0;
+  color: var(--ink-dim);
+  font-size: 17px;
+  font-weight: 600;
+}
+.stack-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 16px 0 0;
+  color: var(--ink-dim);
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+.dots { display: inline-flex; gap: 8px; align-items: center; }
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 246, 229, 0.28);
+}
+.dot.on {
+  background: var(--gold);
+  box-shadow: 0 0 0 4px rgba(255, 209, 102, 0.18);
+}
+.stack-hint {
+  margin: 8px 0 0;
+  text-align: center;
+  color: var(--ink-dim);
+  font-size: 16px;
+}
+.snap-lock-hint {
+  margin: 10px 0 0;
+  text-align: center;
+  color: var(--gold);
+  font-size: 18px;
+  font-weight: 600;
+}
+.btn.primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  box-shadow: 0 6px 0 #8a6a20, 0 8px 16px rgba(0, 0, 0, 0.2);
+  transform: none;
+}
+.pin-actions { display: grid; gap: 10px; margin: 8px 0 14px; }
+.pin-actions .btn { width: 100%; }
+.preview-date { margin: 0 0 8px; }
+
+.quest-stack .quest-title { font-size: 32px; margin-bottom: 10px; }
+.quest-stack .quest-prompt { font-size: 24px; margin-bottom: 14px; overflow-wrap: break-word; }
+.quest-stack .powerup { margin-bottom: 16px; }
+.quest-stack.single-only .quest-title { font-size: 36px; }
+.quest-stack.single-only .quest-prompt { font-size: 30px; }
+
+@media (max-height: 900px) and (min-width: 900px) {
+  .stack-intro { font-size: 18px; margin-bottom: 8px; }
+  .stack-deck { padding-top: 56px; }
+  .quest-stack .quest-title { font-size: 26px; margin-bottom: 6px; }
+  .quest-stack .quest-prompt { font-size: 19px; line-height: 1.25; margin-bottom: 10px; }
+  .quest-stack .powerup { padding: 10px 12px; margin-bottom: 10px; }
+  .quest-stack .powerup p { font-size: 17px; }
+  .quest-stack .card.quest-card { padding: 16px 20px 18px; }
+  .quest-stack .btn { min-height: 52px; font-size: 20px; padding: 12px 18px; }
+  .badge { font-size: 13px; padding: 4px 10px; min-height: 26px; }
+  .quest-date { font-size: 15px; }
+  .stack-dots { margin-top: 10px; font-size: 14px; }
+  .stack-hint, .snap-lock-hint { font-size: 15px; margin-top: 6px; }
+  .quest-stack .sheet-front {
+    display: flex;
+    flex-direction: column;
+  }
+  .quest-stack .sheet-front .btn { flex-shrink: 0; }
+}
+
+body.shot-backfill .install-tip,
+body.shot-backfill .alerts-card,
+body.shot-backfill .alerts-on { display: none !important; }
