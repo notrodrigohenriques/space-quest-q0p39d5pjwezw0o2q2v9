@@ -419,11 +419,14 @@
       "note": "You picked Roblox and gave two clear becauses \u2014 millions of games, and *basically* no limits. I loved the real details about the age group division and the removal of Tix! After a period, leave a finger space before the next sentence."
     },
     "2026-12-03": {
-      "handwriting": 7,
-      "details": 8,
-      "sentence-variety": 7,
-      "spelling-and-punctuation": 7,
-      "note": "You wrote a moment someone missed \u2014 after first recess, telling time in math, then a booklet, a book, lunch, choir, and social studies! After a period, leave a finger space before the next sentence."
+      "title": "Story: A Moment Someone Missed",
+      "scores": {
+        "handwriting": 6,
+        "details": 6,
+        "sentence-variety": 5,
+        "spelling-and-punctuation": 7
+      },
+      "note": "You walked a reader through a school day they missed \u2014 telling time in math, finishing a booklet, choir, and social studies. Your spaces after periods were better too! Pick one moment and tell how it looked or felt, and use because. If a word doesn't fit, start it on the next line instead of squeezing it in. After a period, leave a finger space."
     }
   },
   "progress": {
