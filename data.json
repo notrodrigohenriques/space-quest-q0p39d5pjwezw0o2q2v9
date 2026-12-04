@@ -417,13 +417,20 @@
         "spelling-and-punctuation": 7
       },
       "note": "You picked Roblox and gave two clear becauses \u2014 millions of games, and *basically* no limits. I loved the real details about the age group division and the removal of Tix! After a period, leave a finger space before the next sentence."
+    },
+    "2026-12-03": {
+      "handwriting": 7,
+      "details": 8,
+      "sentence-variety": 7,
+      "spelling-and-punctuation": 7,
+      "note": "You wrote a moment someone missed \u2014 after first recess, telling time in math, then a booklet, a book, lunch, choir, and social studies! After a period, leave a finger space before the next sentence."
     }
   },
   "progress": {
-    "xp": 70,
-    "stars": 21,
-    "streak": 7,
-    "lastCompletedDate": "2026-12-02",
+    "xp": 80,
+    "stars": 24,
+    "streak": 8,
+    "lastCompletedDate": "2026-12-03",
     "completed": {
       "2026-11-26": {
         "stars": 3,
@@ -456,6 +463,11 @@
         "source": "photo"
       },
       "2026-12-02": {
+        "stars": 3,
+        "xp": 10,
+        "source": "photo"
+      },
+      "2026-12-03": {
         "stars": 3,
         "xp": 10,
         "source": "photo"
