@@ -100,7 +100,8 @@
   ],
   "awardedBadges": [
     "page-snapper",
-    "streak-3"
+    "streak-3",
+    "streak-7"
   ],
   "planets": [
     {
@@ -398,13 +399,23 @@
         "spelling-and-punctuation": 7
       },
       "note": "You packed your cubical guitar with details \u2014 a big box with strings going up and down, a sound like a guitar and a piano, and even how tall it is! If a word doesn\u2019t fit, start it on the next line."
+    },
+    "2026-12-02": {
+      "title": "Your Neatest Page: My Opinion",
+      "scores": {
+        "handwriting": 7,
+        "details": 8,
+        "sentence-variety": 7,
+        "spelling-and-punctuation": 7
+      },
+      "note": "You picked Roblox and gave two clear becauses \u2014 millions of games, and *basically* no limits. I loved the real details about the age group division and the removal of Tix! If a leftover bit does not fit, start it on the next line."
     }
   },
   "progress": {
-    "xp": 60,
-    "stars": 18,
-    "streak": 6,
-    "lastCompletedDate": "2026-12-01",
+    "xp": 70,
+    "stars": 21,
+    "streak": 7,
+    "lastCompletedDate": "2026-12-02",
     "completed": {
       "2026-11-26": {
         "stars": 3,
@@ -432,6 +443,11 @@
         "source": "photo"
       },
       "2026-12-01": {
+        "stars": 3,
+        "xp": 10,
+        "source": "photo"
+      },
+      "2026-12-02": {
         "stars": 3,
         "xp": 10,
         "source": "photo"
