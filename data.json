@@ -427,13 +427,23 @@
         "spelling-and-punctuation": 7
       },
       "note": "You walked a reader through a school day they missed \u2014 telling time in math, finishing a booklet, choir, and social studies. Your spaces after periods were better too! Pick one moment and tell how it looked or felt, and use because. If a word doesn't fit, start it on the next line instead of squeezing it in. After a period, leave a finger space."
+    },
+    "2026-12-04": {
+      "title": "Describing Piece: A Winter Moment",
+      "scores": {
+        "handwriting": 8,
+        "details": 7,
+        "sentence-variety": 6,
+        "spelling-and-punctuation": 7
+      },
+      "note": "You wrote a real winter moment \u2014 your mom took you to Walmart, Santa had a giant line, you waited 20 minutes, and your hands were freezing! If a word doesn't fit, start it on the next line instead of squeezing it in."
     }
   },
   "progress": {
-    "xp": 80,
-    "stars": 24,
-    "streak": 8,
-    "lastCompletedDate": "2026-12-03",
+    "xp": 90,
+    "stars": 27,
+    "streak": 9,
+    "lastCompletedDate": "2026-12-04",
     "completed": {
       "2026-11-26": {
         "stars": 3,
@@ -471,6 +481,11 @@
         "source": "photo"
       },
       "2026-12-03": {
+        "stars": 3,
+        "xp": 10,
+        "source": "photo"
+      },
+      "2026-12-04": {
         "stars": 3,
         "xp": 10,
         "source": "photo"
