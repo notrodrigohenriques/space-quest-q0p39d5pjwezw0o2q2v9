@@ -345,6 +345,14 @@
       "prompt": "Write 8 or more sentences about a winter moment. It can be real or made up. Some ideas: playing in the snow, a really cold walk outside, or a cozy time indoors while it's freezing out.\n1. Tell what it looked, sounded, or felt like, and how you felt.\n2. Use the word because.\n3. If a word shows up 3 times, swap it for a new one.",
       "powerUp": "If a word doesn't fit, start it on the next line instead of squeezing it in. After a period, leave a finger space.",
       "powerUpName": "Next-Line Jump"
+    },
+    {
+      "date": "2026-12-05",
+      "status": "approved",
+      "title": "Short Report: A Place Worth Knowing",
+      "prompt": "Write 8 or more sentences about a place: a planet, a city you've been to, or a spot in Saskatoon in winter. It can be real or made up.\n1. Tell two things about what the place looks, sounds, or feels like.\n2. Use the word because.\n3. If a word shows up 3 times, swap it for a new one.",
+      "powerUp": "If a word doesn't fit, start it on the next line instead of squeezing it in. Keep leaving a finger space after each period, like you did yesterday!",
+      "powerUpName": "Next-Line Jump"
     }
   ],
   "scorecards": {
