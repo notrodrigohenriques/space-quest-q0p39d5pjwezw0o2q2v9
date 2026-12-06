@@ -162,7 +162,8 @@
       "id": 10,
       "date": "2026-12-05",
       "name": "Maple Star",
-      "color": "#ffc14d"
+      "color": "#ffc14d",
+      "shape": "star"
     },
     {
       "id": 11,

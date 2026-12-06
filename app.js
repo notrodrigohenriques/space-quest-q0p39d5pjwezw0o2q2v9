@@ -603,6 +603,49 @@
     $("levelUp").textContent = data.levelUpNext || "";
   }
 
+  function roundedStarPath(cx, cy, outerR, innerR, rounding) {
+    const pts = [];
+    for (let i = 0; i < 10; i++) {
+      const angle = (-90 + i * 36) * Math.PI / 180;
+      const r = i % 2 === 0 ? outerR : innerR;
+      pts.push([cx + r * Math.cos(angle), cy + r * Math.sin(angle)]);
+    }
+    const n = pts.length;
+    let d = "";
+    for (let i = 0; i < n; i++) {
+      const prev = pts[(i + n - 1) % n];
+      const curr = pts[i];
+      const next = pts[(i + 1) % n];
+      const v1x = prev[0] - curr[0], v1y = prev[1] - curr[1];
+      const v2x = next[0] - curr[0], v2y = next[1] - curr[1];
+      const l1 = Math.hypot(v1x, v1y) || 1;
+      const l2 = Math.hypot(v2x, v2y) || 1;
+      const d1 = Math.min(rounding, l1 * 0.45);
+      const d2 = Math.min(rounding, l2 * 0.45);
+      const p1x = curr[0] + v1x / l1 * d1;
+      const p1y = curr[1] + v1y / l1 * d1;
+      const p2x = curr[0] + v2x / l2 * d2;
+      const p2y = curr[1] + v2y / l2 * d2;
+      d += (i === 0 ? "M" : "L") + p1x.toFixed(2) + "," + p1y.toFixed(2);
+      d += "Q" + curr[0].toFixed(2) + "," + curr[1].toFixed(2) + " " + p2x.toFixed(2) + "," + p2y.toFixed(2);
+    }
+    return d + "Z";
+  }
+
+  function mapleStarSvg(planet, locked) {
+    const id = "ms" + String((planet && planet.id) || "star");
+    const path = roundedStarPath(37, 37, 36.8, 22.1, 11);
+    const fill = locked ? "#2a315c" : ((planet && planet.color) || "#ffc14d");
+    const shade = locked
+      ? ""
+      : `<g clip-path="url(#${id}c)"><path d="${path}" fill="rgba(0,0,0,.18)" transform="translate(10 8)"/></g>`;
+    return `<svg class="orb-star" viewBox="0 0 74 74" aria-hidden="true" focusable="false">
+      <defs><clipPath id="${id}c"><path d="${path}"/></clipPath></defs>
+      <path d="${path}" fill="${fill}"/>
+      ${shade}
+    </svg>`;
+  }
+
   function renderMap() {
     const today = effectiveToday();
     const planets = data.planets || [];
@@ -612,11 +655,16 @@
       const locked = p.date > today && !done;
       const isToday = p.date === today;
       const missed = isMissedDay(p.date, today);
-      const cls = ["planet", done ? "done" : "", locked ? "locked" : "", isToday ? "today" : "", skipped ? "skipped" : ""]
+      const isStar = p.shape === "star";
+      const cls = ["planet", isStar ? "star" : "", done ? "done" : "", locked ? "locked" : "", isToday ? "today" : "", skipped ? "skipped" : ""]
         .filter(Boolean).join(" ");
       const label = locked ? "Not yet" : done ? "Lit! · tap" : skipped ? "Skipped" : missed ? "Catch-up" : isToday ? "Today" : p.name;
+      const glyph = done ? "★" : isToday ? "🚀" : locked ? "•" : "";
+      const mark = isStar
+        ? mapleStarSvg(p, locked) + (glyph ? `<span class="orb-glyph">${glyph}</span>` : "")
+        : glyph;
       const inner = `
-        <span class="orb" style="background:${p.color}" aria-hidden="true">${done ? "★" : isToday ? "🚀" : locked ? "•" : ""}</span>
+        <span class="orb" style="background:${p.color}" aria-hidden="true">${mark}</span>
         <span class="pname">${escapeHtml(p.name)}</span>
         <span class="pname muted">${escapeHtml(label)}</span>`;
       if (done) {
