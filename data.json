@@ -11,11 +11,11 @@
     "days": 28
   },
   "strengths": [
-    "You invent amazing stories \u2014 planets, dragons, and the monkey adventures!",
+    "You invent amazing stories — planets, dragons, and the monkey adventures!",
     "Your letters, like the one to Grandma, feel warm and clear.",
     "You stick with one idea, and you use big words like portal and orbit."
   ],
-  "levelUpNext": "If a word does not fit, start it on the next line, so leftover words don\u2019t pile up in the margin or the gutter.",
+  "levelUpNext": "If a word does not fit, start it on the next line, so leftover words don’t pile up in the margin or the gutter.",
   "levels": [
     {
       "level": 1,
@@ -53,49 +53,49 @@
       "id": "page-snapper",
       "name": "Page Snapper",
       "hint": "Take a photo of a finished page",
-      "emoji": "\ud83d\udcf8"
+      "emoji": "📸"
     },
     {
       "id": "neat-spacer",
       "name": "Neat Spacer",
       "hint": "Leave clear finger spaces between words",
-      "emoji": "\u2728"
+      "emoji": "✨"
     },
     {
       "id": "story-builder",
       "name": "Story Builder",
       "hint": "Keep a story going, page after page",
-      "emoji": "\ud83d\udcd6"
+      "emoji": "📖"
     },
     {
       "id": "detail-detective",
       "name": "Detail Detective",
       "hint": "Add a colour, a sound, or a feeling",
-      "emoji": "\ud83d\udd0d"
+      "emoji": "🔍"
     },
     {
       "id": "letter-writer",
       "name": "Letter Writer",
       "hint": "Write a letter with a greeting and a closing",
-      "emoji": "\u2709\ufe0f"
+      "emoji": "✉️"
     },
     {
       "id": "line-walker",
       "name": "Line Walker",
       "hint": "Keep letters sitting on the line",
-      "emoji": "\ud83d\udccf"
+      "emoji": "📏"
     },
     {
       "id": "streak-3",
       "name": "Comet Streak",
       "hint": "Write three days in a row",
-      "emoji": "\u2604\ufe0f"
+      "emoji": "☄️"
     },
     {
       "id": "streak-7",
       "name": "Week of Stars",
       "hint": "Write seven days in a row",
-      "emoji": "\ud83c\udf1f"
+      "emoji": "🌟"
     }
   ],
   "awardedBadges": [
@@ -278,7 +278,7 @@
       "date": "2026-11-26",
       "status": "approved",
       "title": "This Weekend",
-      "prompt": "Write one page about what you want to do this weekend \u2014 or keep going with the planets story if you'd rather. You can start by writing today's date as neatly as your best date lines.",
+      "prompt": "Write one page about what you want to do this weekend — or keep going with the planets story if you'd rather. You can start by writing today's date as neatly as your best date lines.",
       "powerUp": "Leave a finger-width space between your words.",
       "powerUpName": "Neat Spacer"
     },
@@ -286,7 +286,7 @@
       "date": "2026-11-27",
       "status": "approved",
       "title": "One Thing Amora Did",
-      "prompt": "Write one page about one thing Amora did this week \u2014 what she did, and what that looked like.",
+      "prompt": "Write one page about one thing Amora did this week — what she did, and what that looked like.",
       "powerUp": "Make tall letters like l, t, h, and d stand taller than short ones like a, e, n, and o. Keep capital I from getting too giant.",
       "powerUpName": "Even Letters"
     },
@@ -310,7 +310,7 @@
       "date": "2026-11-30",
       "status": "approved",
       "title": "One Moment Today",
-      "prompt": "Write about one moment from school or home today \u2014 just one, not a list. Write at least 8 sentences, and tell what it looked like, who was there, and why (use because at least once). Challenge: no Then today. Start sentences other ways, like Suddenly, After that, or When... Read it aloud to catch repeats.",
+      "prompt": "Write about one moment from school or home today — just one, not a list. Write at least 8 sentences, and tell what it looked like, who was there, and why (use because at least once). Challenge: no Then today. Start sentences other ways, like Suddenly, After that, or When... Read it aloud to catch repeats.",
       "powerUp": "Watch the ends of your lines, so words don't get cramped or run off the edge.",
       "powerUpName": "Edge Spacer"
     },
@@ -364,7 +364,7 @@
         "sentence-variety": 8,
         "spelling-and-punctuation": 7
       },
-      "note": "You started sentences in new ways \u2014 The, It, That, Next! Next time, tell what that massive boom looked like."
+      "note": "You started sentences in new ways — The, It, That, Next! Next time, tell what that massive boom looked like."
     },
     "2026-11-27": {
       "title": "The Exploration",
@@ -384,7 +384,7 @@
         "sentence-variety": 5,
         "spelling-and-punctuation": 6
       },
-      "note": "You used because \u2014 they grew plants there to have air, because of the plants! Next time, start more sentences a new way, not only It and They."
+      "note": "You used because — they grew plants there to have air, because of the plants! Next time, start more sentences a new way, not only It and They."
     },
     "2026-11-29": {
       "title": "The Civilization",
@@ -394,7 +394,7 @@
         "sentence-variety": 4,
         "spelling-and-punctuation": 6
       },
-      "note": "They were amazed because they were on a new planet \u2014 and they saw the wreck! Next time, start more sentences without They or Then."
+      "note": "They were amazed because they were on a new planet — and they saw the wreck! Next time, start more sentences without They or Then."
     },
     "2026-11-30": {
       "title": "One Moment Today",
@@ -404,7 +404,7 @@
         "sentence-variety": 6,
         "spelling-and-punctuation": 7
       },
-      "note": "You started a sentence with When, and you wrote nine sentences with no Then! Next time, pick one moment \u2014 maybe when school started \u2014 and tell what it looked like, who was there, and why, using because."
+      "note": "You started a sentence with When, and you wrote nine sentences with no Then! Next time, pick one moment — maybe when school started — and tell what it looked like, who was there, and why, using because."
     },
     "2026-12-01": {
       "title": "One Moment with an Instrument",
@@ -414,7 +414,7 @@
         "sentence-variety": 7,
         "spelling-and-punctuation": 7
       },
-      "note": "You packed your cubical guitar with details \u2014 a big box with strings going up and down, a sound like a guitar and a piano, and even how tall it is! If a word doesn\u2019t fit, start it on the next line."
+      "note": "You packed your cubical guitar with details — a big box with strings going up and down, a sound like a guitar and a piano, and even how tall it is! If a word doesn’t fit, start it on the next line."
     },
     "2026-12-02": {
       "title": "Your Neatest Page: My Opinion",
@@ -424,7 +424,7 @@
         "sentence-variety": 7,
         "spelling-and-punctuation": 7
       },
-      "note": "You picked Roblox and gave two clear becauses \u2014 millions of games, and *basically* no limits. I loved the real details about the age group division and the removal of Tix! After a period, leave a finger space before the next sentence."
+      "note": "You picked Roblox and gave two clear becauses — millions of games, and *basically* no limits. I loved the real details about the age group division and the removal of Tix! After a period, leave a finger space before the next sentence."
     },
     "2026-12-03": {
       "title": "Story: A Moment Someone Missed",
@@ -434,7 +434,7 @@
         "sentence-variety": 5,
         "spelling-and-punctuation": 7
       },
-      "note": "You walked a reader through a school day they missed \u2014 telling time in math, finishing a booklet, choir, and social studies. Your spaces after periods were better too! Pick one moment and tell how it looked or felt, and use because. If a word doesn't fit, start it on the next line instead of squeezing it in. After a period, leave a finger space."
+      "note": "You walked a reader through a school day they missed — telling time in math, finishing a booklet, choir, and social studies. Your spaces after periods were better too! Pick one moment and tell how it looked or felt, and use because. If a word doesn't fit, start it on the next line instead of squeezing it in. After a period, leave a finger space."
     },
     "2026-12-04": {
       "title": "Describing Piece: A Winter Moment",
@@ -444,14 +444,24 @@
         "sentence-variety": 6,
         "spelling-and-punctuation": 7
       },
-      "note": "You wrote a real winter moment \u2014 your mom took you to Walmart, Santa had a giant line, you waited 20 minutes, and your hands were freezing! If a word doesn't fit, start it on the next line instead of squeezing it in."
+      "note": "You wrote a real winter moment — your mom took you to Walmart, Santa had a giant line, you waited 20 minutes, and your hands were freezing! If a word doesn't fit, start it on the next line instead of squeezing it in."
+    },
+    "2026-12-05": {
+      "title": "Short Report: A Place Worth Knowing",
+      "scores": {
+        "handwriting": 6,
+        "details": 6,
+        "sentence-variety": 4,
+        "spelling-and-punctuation": 6
+      },
+      "note": "You wrote about a real planet — 55 Cancri e might be made of diamond or a giant crystal, it looks like a lavaball, and it feels like lava! If a word doesn't fit, start it on the next line instead of running it off the edge."
     }
   },
   "progress": {
-    "xp": 90,
-    "stars": 27,
-    "streak": 9,
-    "lastCompletedDate": "2026-12-04",
+    "xp": 100,
+    "stars": 30,
+    "streak": 10,
+    "lastCompletedDate": "2026-12-05",
     "completed": {
       "2026-11-26": {
         "stars": 3,
@@ -494,6 +504,11 @@
         "source": "photo"
       },
       "2026-12-04": {
+        "stars": 3,
+        "xp": 10,
+        "source": "photo"
+      },
+      "2026-12-05": {
         "stars": 3,
         "xp": 10,
         "source": "photo"
