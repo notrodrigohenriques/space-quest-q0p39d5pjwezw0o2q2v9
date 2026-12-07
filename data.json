@@ -568,13 +568,23 @@
         "spelling-and-punctuation": 6
       },
       "note": "You wrote about a real planet \u2014 55 Cancri e might be made of diamond or a giant crystal, it looks like a lavaball, and it feels like lava! If a word doesn't fit, start it on the next line instead of running it off the edge."
+    },
+    "2026-12-06": {
+      "title": "How-To Guide: How to Train a Dragon",
+      "scores": {
+        "handwriting": 9,
+        "details": 5,
+        "sentence-variety": 8,
+        "spelling-and-punctuation": 7
+      },
+      "note": "You taught how to build a spaceship step by step \u2014 First scrap metal, Then a big core, Next wings, Then thrusters, and Lastly a test drive! If a word doesn't fit, start it on the next line instead of running it off the edge."
     }
   },
   "progress": {
-    "xp": 100,
-    "stars": 30,
-    "streak": 10,
-    "lastCompletedDate": "2026-12-05",
+    "xp": 110,
+    "stars": 33,
+    "streak": 11,
+    "lastCompletedDate": "2026-12-06",
     "completed": {
       "2026-11-26": {
         "stars": 3,
@@ -622,6 +632,11 @@
         "source": "photo"
       },
       "2026-12-05": {
+        "stars": 3,
+        "xp": 10,
+        "source": "photo"
+      },
+      "2026-12-06": {
         "stars": 3,
         "xp": 10,
         "source": "photo"
