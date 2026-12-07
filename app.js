@@ -646,6 +646,147 @@
     </svg>`;
   }
 
+  /* ===== Voyage map art: every planet is a flat shape from one family =====
+     Flat fill, the same lower-right crescent shade as the round planets, cream centre star when
+     lit, gold badge, soft drop shadow, 74px footprint. Data: planets[].shape (+ optional colors[]). */
+  const NOSHADE = "#2a315c";
+  const GLYPH = { // [dx, dy, scale] for the centre ★ / 🚀 / •
+    sparkle: [0, 1, 0.7], cloud: [0, 4, 1], spotted: [0, 0, 1], banded: [0, 0, 1], twotone: [0, 0, 1],
+    asteroid: [0, 0, 1], ringed: [0, -2, 0.9], orbit: [3, 3, 0.95], comet: [13, 13, 0.85],
+    crescent: [-21, 3, 0.68], egg: [0, -3, 0.95], hexagon: [0, 0, 1],
+  };
+  function artMix(hex, k) { // darken toward black by k
+    const n = parseInt(hex.slice(1), 16);
+    const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v * (1 - k)));
+    return "#" + c.map((v) => v.toString(16).padStart(2, "0")).join("");
+  }
+  function artAttrs(o, stroke, sw) {
+    o = o || {};
+    let s = "";
+    if (o.fill) s += ` fill="${o.fill}"` + (stroke ? ` stroke="${o.fill}" stroke-width="${sw}" stroke-linejoin="round"` : "");
+    if (o.tf) s += ` transform="${o.tf}"`;
+    return s;
+  }
+  function polyPts(n, cx, cy, outerR, innerR, rot) {
+    const pts = [];
+    const m = innerR ? n * 2 : n;
+    for (let i = 0; i < m; i++) {
+      const a = (rot + i * (360 / m)) * Math.PI / 180;
+      const r = innerR ? (i % 2 === 0 ? outerR : innerR) : outerR;
+      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+    return pts;
+  }
+  function roundedPoly(pts, rounding) {
+    const n = pts.length;
+    let d = "";
+    for (let i = 0; i < n; i++) {
+      const prev = pts[(i + n - 1) % n], curr = pts[i], next = pts[(i + 1) % n];
+      const v1x = prev[0] - curr[0], v1y = prev[1] - curr[1], v2x = next[0] - curr[0], v2y = next[1] - curr[1];
+      const l1 = Math.hypot(v1x, v1y) || 1, l2 = Math.hypot(v2x, v2y) || 1;
+      const d1 = Math.min(rounding, l1 * 0.45), d2 = Math.min(rounding, l2 * 0.45);
+      d += (i === 0 ? "M" : "L") + (curr[0] + v1x / l1 * d1).toFixed(2) + "," + (curr[1] + v1y / l1 * d1).toFixed(2);
+      d += "Q" + curr[0].toFixed(2) + "," + curr[1].toFixed(2) + " " + (curr[0] + v2x / l2 * d2).toFixed(2) + "," + (curr[1] + v2y / l2 * d2).toFixed(2);
+    }
+    return d + "Z";
+  }
+  function blobPath(seed, cx, cy, base) {
+    // lumpy asteroid: smooth closed curve through 9 wobbly points (seeded, so it never changes)
+    let s = seed * 9301 + 49297;
+    const rnd = () => { s = (s * 9301 + 49297) % 233280; return s / 233280; };
+    const n = 9, pts = [];
+    for (let i = 0; i < n; i++) {
+      const a = (i * 360 / n + (rnd() - 0.5) * 16 - 90) * Math.PI / 180;
+      const r = base * (0.82 + rnd() * 0.2);
+      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+    let d = `M${pts[0][0].toFixed(2)},${pts[0][1].toFixed(2)}`;
+    for (let i = 0; i < n; i++) {
+      const p0 = pts[(i + n - 1) % n], p1 = pts[i], p2 = pts[(i + 1) % n], p3 = pts[(i + 2) % n];
+      const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6];
+      const c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+      d += `C${c1[0].toFixed(2)},${c1[1].toFixed(2)} ${c2[0].toFixed(2)},${c2[1].toFixed(2)} ${p2[0].toFixed(2)},${p2[1].toFixed(2)}`;
+    }
+    return d + "Z";
+  }
+  function crescentPath(c1, r1, c2, r2) {
+    const dx = c2[0] - c1[0], dy = c2[1] - c1[1], d = Math.hypot(dx, dy);
+    const a = (r1 * r1 - r2 * r2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, r1 * r1 - a * a));
+    const mx = c1[0] + a * dx / d, my = c1[1] + a * dy / d;
+    const p1 = [mx + h * dy / d, my - h * dx / d], p2 = [mx - h * dy / d, my + h * dx / d];
+    const f = (p) => p[0].toFixed(2) + "," + p[1].toFixed(2);
+    return `M${f(p1)}A${r1},${r1} 0 1 0 ${f(p2)}A${r2},${r2} 0 1 1 ${f(p1)}Z`;
+  }
+  const disc = (cx, cy, r) => (o) => `<circle cx="${cx}" cy="${cy}" r="${r}"${artAttrs(o)}/>`;
+  const dot = (cx, cy, r, fill) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}"/>`;
+  const SHAPES = {
+    spotted: (c) => [{ geo: disc(37, 37, 37), fill: c[0], deco: dot(19, 25, 6.5, c[1]) + dot(55, 20, 4, c[1]) + dot(52, 54, 8.5, c[1]) + dot(17, 52, 4, c[1]) }],
+    banded: (c) => [{ geo: disc(37, 37, 37), fill: c[0],
+      deco: `<rect x="-12" y="13" width="100" height="12" fill="${c[1]}" transform="rotate(-14 37 37)"/><rect x="-12" y="49" width="100" height="9" fill="${c[2] || c[1]}" transform="rotate(-14 37 37)"/>` }],
+    twotone: (c) => [{ geo: disc(37, 37, 37), fill: c[0], deco: `<path d="M-10,80 L80,-10 L90,90Z" fill="${c[1]}"/>` }],
+    ringed: (c) => {
+      const ring = c[1] || artMix(c[0], 0.25);
+      const g = 'transform="rotate(20 37 40)"';
+      const arc = (sweep, col) => `<path d="M1.5,40 A35.5,11 0 0 ${sweep} 72.5,40" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round" ${g}/>`;
+      return [
+        { raw: arc(1, artMix(ring, 0.22)), sil: (f) => `<ellipse cx="37" cy="40" rx="35.5" ry="11" fill="none" stroke="${f}" stroke-width="7" ${g}/>` },
+        { geo: disc(37, 34, 25), fill: c[0] },
+        { raw: arc(0, ring) },
+      ];
+    },
+    orbit: (c) => [
+      { geo: disc(41, 41, 27), fill: c[0] },
+      { geo: disc(14, 14, 10), fill: c[1] || artMix(c[0], 0.2) },
+    ],
+    comet: (c) => {
+      const H = [50, 50], R = 23, tip = [4, 5];
+      const ux = tip[0] - H[0], uy = tip[1] - H[1], L = Math.hypot(ux, uy), px = -uy / L, py = ux / L;
+      const tail = (k, tipK) => {
+        const t = [H[0] + ux * tipK, H[1] + uy * tipK];
+        const U = [H[0] + px * R * k, H[1] + py * R * k], D = [H[0] - px * R * k, H[1] - py * R * k];
+        const q = (A) => { const m = [(A[0] + t[0]) / 2, (A[1] + t[1]) / 2], ax = [(H[0] + t[0]) / 2, (H[1] + t[1]) / 2]; return [m[0] + (ax[0] - m[0]) * 0.45, m[1] + (ax[1] - m[1]) * 0.45]; };
+        const qa = q(U), qd = q(D), f = (p) => p[0].toFixed(1) + "," + p[1].toFixed(1);
+        return `M${f(U)}Q${f(qa)} ${f(t)}Q${f(qd)} ${f(D)}Z`;
+      };
+      return [
+        { raw: `<path d="${tail(0.9, 1)}" fill="${c[1] || artMix(c[0], -0.3)}" stroke="${c[1] || "#bfe6ff"}" stroke-width="3" stroke-linejoin="round"/>`, sil: (f) => `<path d="${tail(0.9, 1)}" fill="${f}" stroke="${f}" stroke-width="3" stroke-linejoin="round"/>` },
+        { raw: `<path d="${tail(0.48, 0.64)}" fill="${c[2] || "#eaf6ff"}" stroke="${c[2] || "#eaf6ff"}" stroke-width="2" stroke-linejoin="round"/>` },
+        { geo: disc(H[0], H[1], R), fill: c[0] },
+      ];
+    },
+    crescent: (c) => { const d = crescentPath([37, 37], 34, [55, 28], 27); return [{ geo: (o) => `<path d="${d}"${artAttrs(o, true, 3)}/>`, fill: c[0] }]; },
+    asteroid: (c, p) => { const d = blobPath(p.id, 37, 37, 36.5); const k = c[1] || artMix(c[0], 0.14);
+      return [{ geo: (o) => `<path d="${d}"${artAttrs(o)}/>`, fill: c[0], deco: dot(21, 27, 5.5, k) + dot(53, 52, 7, k) + dot(52, 19, 3.5, k) + dot(21, 54, 3, k) }]; },
+    egg: (c) => { const d = "M37,2 C56,2 69,27 69,46 C69,61 55,72 37,72 C19,72 5,61 5,46 C5,27 18,2 37,2Z";
+      return [{ geo: (o) => `<path d="${d}"${artAttrs(o)}/>`, fill: c[0], deco: `<path d="M-5,57 L8,49 L20,57 L33,49 L46,57 L59,49 L72,57 L84,51 V90 H-5Z" fill="${c[1] || artMix(c[0], 0.2)}"/>` }]; },
+    cloud: (c) => [{ geo: (o) => { const a = artAttrs(o); return `<rect x="3" y="38" width="68" height="27" rx="13.5"${a}/><circle cx="23" cy="40" r="15"${a}/><circle cx="41" cy="30" r="21"${a}/><circle cx="58" cy="41" r="14"${a}/>`; }, fill: c[0] }],
+    sparkle: (c) => { const d = roundedPoly(polyPts(4, 37, 37, 38, 19.5, -90), 10); return [{ geo: (o) => `<path d="${d}"${artAttrs(o)}/>`, fill: c[0] }]; },
+    hexagon: (c) => { const d = roundedPoly(polyPts(6, 37, 37, 38, 0, 0), 9), d2 = roundedPoly(polyPts(6, 37, 37, 21, 0, 0), 5);
+      return [{ geo: (o) => `<path d="${d}"${artAttrs(o)}/>`, fill: c[0], deco: `<path d="${d2}" fill="${c[1] || artMix(c[0], 0.15)}"/>` }]; },
+  };
+  function artSvg(p, locked) {
+    const c = (p.colors && p.colors.length ? p.colors : [p.color]);
+    const layers = SHAPES[p.shape](c, p);
+    const id = "pa" + p.id;
+    let defs = "", out = "";
+    layers.forEach((L, i) => {
+      const lid = id + "_" + i;
+      if (L.raw) { out += locked ? (L.sil ? L.sil(NOSHADE) : "") : L.raw; return; }
+      if (locked) { out += L.geo({ fill: NOSHADE }); return; }
+      defs += `<clipPath id="${lid}c">${L.geo({})}</clipPath>`
+        + `<mask id="${lid}m" maskUnits="userSpaceOnUse" x="-30" y="-30" width="134" height="134"><rect x="-30" y="-30" width="134" height="134" fill="#fff"/>${L.geo({ fill: "#000", tf: "translate(-10 -8)" })}</mask>`;
+      out += L.geo({ fill: L.fill });
+      if (L.deco) out += `<g clip-path="url(#${lid}c)">${L.deco}</g>`;
+      out += `<g clip-path="url(#${lid}c)"><rect x="-30" y="-30" width="134" height="134" fill="rgba(0,0,0,.18)" mask="url(#${lid}m)"/></g>`;
+    });
+    return `<svg class="orb-art" viewBox="0 0 74 74" aria-hidden="true" focusable="false"><defs>${defs}</defs>${out}</svg>`;
+  }
+  function artGlyph(p, glyph) {
+    if (!glyph) return "";
+    const g = GLYPH[p.shape] || [0, 0, 1];
+    return `<span class="orb-glyph" style="transform:translate(${g[0]}px,${g[1]}px);font-size:${Math.round(26 * g[2])}px">${glyph}</span>`;
+  }
+
   function renderMap() {
     const today = effectiveToday();
     const planets = data.planets || [];
@@ -656,13 +797,14 @@
       const isToday = p.date === today;
       const missed = isMissedDay(p.date, today);
       const isStar = p.shape === "star";
-      const cls = ["planet", isStar ? "star" : "", done ? "done" : "", locked ? "locked" : "", isToday ? "today" : "", skipped ? "skipped" : ""]
+      const isArt = isStar || Boolean(SHAPES[p.shape]);
+      const cls = ["planet", isArt ? "art" : "", isStar ? "star" : "", p.shape ? "shape-" + p.shape : "", done ? "done" : "", locked ? "locked" : "", isToday ? "today" : "", skipped ? "skipped" : ""]
         .filter(Boolean).join(" ");
       const label = locked ? "Not yet" : done ? "Lit! · tap" : skipped ? "Skipped" : missed ? "Catch-up" : isToday ? "Today" : p.name;
       const glyph = done ? "★" : isToday ? "🚀" : locked ? "•" : "";
       const mark = isStar
         ? mapleStarSvg(p, locked) + (glyph ? `<span class="orb-glyph">${glyph}</span>` : "")
-        : glyph;
+        : isArt ? artSvg(p, locked) + artGlyph(p, glyph) : glyph;
       const inner = `
         <span class="orb" style="background:${p.color}" aria-hidden="true">${mark}</span>
         <span class="pname">${escapeHtml(p.name)}</span>
