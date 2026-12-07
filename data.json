@@ -466,6 +466,13 @@
       "prompt": "Write 8 or more sentences that teach someone how to do something, step by step. Train a dragon, build a spaceship, or survive a monkey adventure. It can be real or made up.\n1. Use order words like first, next, then, and last.\n2. Use the word because to explain why one step matters.\n3. Add one warning about what could go wrong.",
       "powerUp": "If a word doesn't fit, start it on the next line instead of squeezing it in. Leave a finger space between words and after each period.",
       "powerUpName": "Next-Line Jump"
+    },
+    {
+      "date": "2026-12-07",
+      "status": "approved",
+      "title": "Letter Quest: Dear Santa",
+      "prompt": "Write 8 or more sentences as a letter to Santa. Pick ONE thing to tell him about, not a long list: something you hope for this Christmas, your favourite thing your family does at Christmas, or the most epic thing that happened to you this year.\n1. Start with a greeting (Dear Santa,) and end with a sign-off and your name.\n2. Give 2 reasons why it matters to you. Use because.\n3. Ask Santa one question.",
+      "powerUp": "Put a comma after \"Dear Santa\" and after your sign-off (like \"Love,\"), and start your name with a capital letter."
     }
   ],
   "scorecards": {
