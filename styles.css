@@ -372,25 +372,42 @@ h2 { margin: 0 0 12px; font-size: 26px; letter-spacing: -0.02em; }
   font-size: 18px;
 }
 
+/* Popups: the overlay scrolls, the modal is centred with auto margins (never pushed above the top),
+   and the modal is capped to the visible height (--app-h is set from innerHeight in app.js, so this
+   does not depend on dvh/svh support). */
+:root {
+  --app-h: 100vh;
+  --ov-pt: max(24px, env(safe-area-inset-top, 0px));
+  --ov-pr: max(24px, env(safe-area-inset-right, 0px));
+  --ov-pb: max(24px, env(safe-area-inset-bottom, 0px));
+  --ov-pl: max(24px, env(safe-area-inset-left, 0px));
+}
 .overlay {
   position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 20;
   background: rgba(5, 8, 24, 0.72);
   display: flex;
   justify-content: center;
-  align-items: center;
-  align-items: safe center;
-  padding: max(24px, env(safe-area-inset-top, 0px)) max(24px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
+  align-items: flex-start;
+  padding: var(--ov-pt) var(--ov-pr) var(--ov-pb) var(--ov-pl);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  overflow: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
 }
 .overlay[hidden] { display: none !important; }
 .modal {
   position: relative; z-index: 1;
+  flex: 0 0 auto;
   margin: auto;
   width: min(640px, 100%);
+  max-height: calc(100vh - 48px);
+  max-height: calc(var(--app-h) - var(--ov-pt) - var(--ov-pb));
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
   background: var(--navy-2);
   border: 1px solid var(--stroke);
   border-radius: 28px;
@@ -399,7 +416,7 @@ h2 { margin: 0 0 12px; font-size: 26px; letter-spacing: -0.02em; }
 }
 .modal.narrow { width: min(420px, 100%); }
 .modal img {
-  width: 100%; max-height: 52vh; object-fit: contain;
+  width: 100%; max-height: 52vh; max-height: calc(var(--app-h) * 0.45); object-fit: contain;
   border-radius: 16px; background: #000; margin: 12px 0;
 }
 .row { display: flex; gap: 12px; justify-content: flex-end; flex-wrap: wrap; margin-top: 8px; }
@@ -417,7 +434,11 @@ h2 { margin: 0 0 12px; font-size: 26px; letter-spacing: -0.02em; }
 .cele { background: rgba(5, 8, 24, 0.8); }
 .cele-card {
   position: relative; z-index: 2; text-align: center;
+  flex: 0 0 auto; margin: auto;
   width: min(560px, 100%);
+  max-height: calc(100vh - 48px);
+  max-height: calc(var(--app-h) - var(--ov-pt) - var(--ov-pb));
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
   background: linear-gradient(180deg, #3a2270, #15183a);
   border-radius: 32px; padding: 36px 28px 28px;
   border: 1px solid rgba(255, 209, 102, 0.35);
@@ -484,24 +505,15 @@ body.shot-badges .foot { display: none !important; }
 
 .score-modal {
   width: min(560px, 100%);
-  display: flex;
-  flex-direction: column;
-  /* Subtract overlay padding + safe areas so the card never overflows the viewport. */
-  max-height: calc(100dvh - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-  max-height: min(100%, calc(100svh - 48px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
-  overflow: hidden;
+  display: block;
+  overflow-x: hidden;
+  overflow-y: auto;
   background: linear-gradient(180deg, #3a2270, #15183a);
   border: 1px solid rgba(255, 209, 102, 0.35);
   box-shadow: 0 0 80px rgba(255, 209, 102, 0.16), var(--shadow);
-  padding: 22px 20px 18px;
+  padding: 22px 20px 0;
 }
-.score-modal-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow: auto;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
-}
+.score-modal-body { display: block; }
 .score-modal .kicker { margin-bottom: 4px; }
 .score-modal h2 {
   margin: 0 0 14px;
@@ -574,29 +586,52 @@ body.shot-badges .foot { display: none !important; }
   color: var(--ink-dim);
   line-height: 1.35;
 }
+.score-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 0 -20px;
+  padding: 14px 20px 18px;
+  background: linear-gradient(180deg, rgba(21, 24, 58, 0), #15183a 16px);
+}
 .score-modal .btn.block {
-  flex: 0 0 auto;
-  margin-top: 12px;
   min-height: 56px;
 }
 body.score-open { overflow: hidden; }
 
-/* Short landscape (Safari chrome, split view, smaller iPads): keep Close on-screen
-   and let the 4-area card + note scroll inside the dialog. */
-@media (orientation: landscape) and (max-height: 700px) {
-  .overlay {
-    padding: max(12px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+/* Short screens (landscape, split view, zoomed, small windows): tighter popups. */
+@media (max-height: 760px) {
+  :root {
+    --ov-pt: max(12px, env(safe-area-inset-top, 0px));
+    --ov-pr: max(16px, env(safe-area-inset-right, 0px));
+    --ov-pb: max(12px, env(safe-area-inset-bottom, 0px));
+    --ov-pl: max(16px, env(safe-area-inset-left, 0px));
   }
-  .score-modal {
-    padding: 14px 16px 12px;
-    max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-    max-height: min(100%, calc(100svh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)));
-  }
+  .modal { padding: 18px; }
+  .score-modal { padding: 14px 16px 0; }
   .score-modal h2 { font-size: 28px; margin-bottom: 10px; }
   #scoreAreas { gap: 8px; margin-bottom: 8px; }
   .score-area { padding: 8px 10px 10px; }
+  .score-star { font-size: 15px; }
   .score-note { font-size: 18px; }
-  .score-modal .btn.block { margin-top: 10px; min-height: 52px; }
+  .score-actions { margin: 0 -16px; padding: 10px 16px 12px; }
+  .score-modal .btn.block { min-height: 52px; }
+  .cele-card { padding: 22px 20px 20px; }
+  .cele-card h2 { font-size: 38px; }
+}
+@media (max-height: 560px) {
+  .score-stars { display: none; }
+  .score-area-num { margin-bottom: 4px; }
+  .score-note { font-size: 16px; }
+  .score-modal h2 { font-size: 24px; }
+}
+/* Phones / zoomed iPads: two compact score cards per row instead of four tall ones. */
+@media (max-width: 480px) {
+  #scoreAreas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .score-area { padding: 8px 10px 10px; }
+  .score-stars { display: none; }
+  .score-area-name { font-size: 12px; }
+  .score-note { font-size: 18px; }
 }
 body.shot-score .install-tip,
 body.shot-score .alerts-card,

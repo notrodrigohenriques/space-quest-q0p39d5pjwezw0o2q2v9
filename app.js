@@ -719,6 +719,16 @@
 
   let scoreReturnFocus = null;
 
+  /* Popups are capped to the visible height. Setting it from innerHeight (instead of CSS dvh/svh)
+     keeps them reachable on older iPadOS and in the home-screen app. */
+  function syncAppHeight() {
+    const h = window.innerHeight || document.documentElement.clientHeight;
+    if (h) document.documentElement.style.setProperty("--app-h", Math.round(h) + "px");
+  }
+  syncAppHeight();
+  window.addEventListener("resize", syncAppHeight);
+  window.addEventListener("orientationchange", () => { syncAppHeight(); setTimeout(syncAppHeight, 300); });
+
   function openScoreCard(date) {
     const overlay = $("scoreOverlay");
     if (!overlay || !isCompleted(date)) return;
@@ -767,6 +777,7 @@
     } else {
       scoreReturnFocus = document.querySelector(`.planet-btn[data-date="${CSS.escape ? CSS.escape(date) : date}"]`);
     }
+    syncAppHeight();
     overlay.hidden = false;
     document.body.classList.add("score-open");
     const closeBtn = $("scoreClose");
