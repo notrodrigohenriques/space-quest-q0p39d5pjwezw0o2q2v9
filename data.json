@@ -473,6 +473,13 @@
       "title": "Letter Quest: Dear Santa",
       "prompt": "Write 8 or more sentences as a letter to Santa. Pick ONE thing to tell him about, not a long list: something you hope for this Christmas, your favourite thing your family does at Christmas, or the most epic thing that happened to you this year.\n1. Start with a greeting (Dear Santa,) and end with a sign-off and your name.\n2. Give 2 reasons why it matters to you. Use because.\n3. Ask Santa one question.",
       "powerUp": "Put a comma after \"Dear Santa\" and after your sign-off (like \"Love,\"), and start your name with a capital letter."
+    },
+    {
+      "date": "2026-12-08",
+      "status": "approved",
+      "title": "Interview Quest: Meet Someone You Know",
+      "prompt": "Write 8 or more sentences about a person you know. Pick someone in your family, a friend from school, or a teacher or coach, and ask them some questions.\n1. Write one question you asked and what they answered.\n2. Tell one thing they did and how it made you feel.\n3. Use because to explain why you picked this person.",
+      "powerUp": "Leave an empty line under your title before you start writing, so the title doesn't run into your first sentence."
     }
   ],
   "scorecards": {
