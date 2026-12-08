@@ -599,12 +599,30 @@
     return `<div class="caught-banner" role="status"><span class="caught-check" aria-hidden="true">✓</span><p><strong>${escapeHtml(when)} caught up.</strong>${escapeHtml(detail)}</p></div>`;
   }
 
+  /* Strengths refresh (mockup): an item can be a plain string, or { text, new: true }.
+     data.strengthsHistory (optional) = past strengths, shown on My profile so older wins aren't lost. */
+  function strengthItem(s) {
+    return typeof s === "string" ? { text: s, new: false } : { text: (s && s.text) || "", new: !!(s && s.new) };
+  }
+  const NEW_TAG = '<span class="new-tag">New!</span>';
   function renderStrengths() {
+    const maxShown = Number(data.strengthsMax) > 0 ? Number(data.strengthsMax) : 3;
     $("strengths").innerHTML = (data.strengths || [])
-      .slice(0, 3)
-      .map((s) => `<li>${escapeHtml(s)}</li>`)
+      .slice(0, maxShown)
+      .map(strengthItem)
+      .map((s) => `<li${s.new ? ' class="is-new"' : ""}>${escapeHtml(s.text)}${s.new ? " " + NEW_TAG : ""}</li>`)
       .join("");
     $("levelUp").textContent = data.levelUpNext || "";
+  }
+  function renderStrengthsHistory() {
+    const card = $("pastStrengthsCard");
+    if (!card) return;
+    const hist = Array.isArray(data.strengthsHistory) ? data.strengthsHistory : [];
+    card.hidden = !hist.length;
+    $("pastStrengths").innerHTML = hist.map((h) => {
+      const when = h && h.until ? `<span class="past-when">${escapeHtml(h.until)}</span>` : "";
+      return `<li>${escapeHtml((h && h.text) || h)}${when}</li>`;
+    }).join("");
   }
 
   function roundedStarPath(cx, cy, outerR, innerR, rounding) {
@@ -1121,6 +1139,7 @@
     renderHud();
     renderQuest();
     renderStrengths();
+    renderStrengthsHistory();
     renderMap();
     renderBadges();
     renderProfile();
@@ -2334,7 +2353,7 @@
      A tiny form (bug / idea / love it + a few words). Notes are saved on the iPad first, then sent
      to a relay (data.json -> feedback.url) that holds the real secret. Offline or failed sends stay
      in the queue and are retried; the relay ignores repeats by id. */
-  const APP_VERSION = "v21"; /* keep in step with the sw.js cache name */
+  const APP_VERSION = "v22"; /* keep in step with the sw.js cache name */
   const FB_QUEUE_KEY = "ragnar-quest-feedback-queue-v1";
   const FB_MAX_CHARS = 600;
   const FB_QUEUE_MAX = 20;

@@ -1189,3 +1189,39 @@ body.qc-open { overflow: hidden; }
   .qc-modal h2 { font-size: 30px; }
   .qc-tip { font-size: 20px; }
 }
+
+/* ===== Strengths refresh (mockup, previews only) ===== */
+/* "New!" pill sits on the top-right corner of the new strength row, so it never adds a line of text.
+   Flat gold fill + lower-right shade, the same gold as the gold badge on a lit planet. */
+.new-tag {
+  display: inline-block;
+  vertical-align: 0.12em;
+  position: absolute;
+  top: -11px;
+  right: 14px;
+  padding: 3px 10px 4px;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #3a2800;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 #c48a12, 0 4px 8px rgba(0, 0, 0, 0.22);
+}
+.past-strengths-card .kicker { color: var(--gold); }
+.past-strengths li {
+  color: var(--ink-dim); border-left-color: rgba(255, 209, 102, 0.45);
+  display: flex; justify-content: space-between; align-items: center; gap: 14px;
+}
+.past-when {
+  display: inline-block;
+  flex: 0 0 auto;
+  font-size: 15px;
+  color: var(--ink-dim);
+  opacity: 0.75;
+  white-space: nowrap;
+}
+
+.strengths li.is-new { position: relative; }

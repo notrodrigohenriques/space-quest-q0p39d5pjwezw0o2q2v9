@@ -13,7 +13,16 @@
   "strengths": [
     "You invent amazing stories \u2014 planets, dragons, and the monkey adventures!",
     "Your letters, like the one to Grandma, feel warm and clear.",
-    "You stick with one idea, and you use big words like portal and orbit."
+    {
+      "text": "Your handwriting is getting neater \u2014 your spaceship page sits on the lines!",
+      "new": true
+    }
+  ],
+  "strengthsHistory": [
+    {
+      "text": "You stick with one idea, and you use big words like portal and orbit.",
+      "until": "From Report #1"
+    }
   ],
   "levelUpNext": "If a word does not fit, start it on the next line, so leftover words don\u2019t pile up in the margin or the gutter.",
   "levels": [
