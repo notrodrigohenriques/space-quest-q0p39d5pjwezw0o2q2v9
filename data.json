@@ -685,5 +685,9 @@
     "vapidPublicKey": "BOdYWwM_GmPOvaGykm5aFVDKcJJ2X4inMYIISM_ruDAsD3Jyc4m6308oX5o6p4raUZBa8KfLXzxPhScGa1nlAb4",
     "url": "https://script.google.com/macros/s/AKfycbxeuoJWyjGgShME-iGTsKhbVuyFWUOjOiNDxf9x2XiKK1VWwMZGCx6zbQmRodNFQ8l0XA/exec",
     "subscribeToken": "3f55c0876d0a64f5093c546086878fc07ca2bc62323031e0"
+  },
+  "feedback": {
+    "url": "https://script.google.com/macros/s/AKfycbzfD97sMDbSL1aGwvkVTjh4VoNXEKB02YyEEft1KBszIzbuUWErh2imueG5lqmRxAtZqQ/exec",
+    "key": "fbk_34dc624030fe8cff00a9661b"
   }
 }

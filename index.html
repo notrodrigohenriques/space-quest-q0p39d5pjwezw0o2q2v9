@@ -53,6 +53,18 @@
 
     <div class="quest-area" id="questArea"></div>
 
+    <section class="mc-wrap" id="mcWrap">
+      <button type="button" class="mc-btn" id="mcBtn" aria-haspopup="dialog">
+        <span class="mc-orb" data-art="dish" aria-hidden="true"></span>
+        <span class="mc-text">
+          <span class="mc-title">Message Mission Control</span>
+          <span class="mc-sub">Found a bug? Got an idea? Love something? Tell us!</span>
+          <span class="mc-queued" id="mcQueued" hidden></span>
+        </span>
+        <span class="mc-go" aria-hidden="true">Tap!</span>
+      </button>
+    </section>
+
     <section class="split">
       <article class="card soft">
         <h2>You’re great at</h2>
@@ -156,6 +168,41 @@
       </div>
       <div class="score-actions">
         <button type="button" class="btn primary block" id="scoreClose">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="fbOverlay" hidden>
+    <div class="modal fb-modal" role="dialog" aria-modal="true" aria-labelledby="fbTitle">
+      <div class="fb-body" id="fbFormView">
+        <p class="kicker">Mission Control</p>
+        <h2 id="fbTitle">What do you want to tell us?</h2>
+        <div class="fb-cats" id="fbCats" role="radiogroup" aria-label="Pick one">
+          <button type="button" class="fb-cat" role="radio" aria-checked="false" data-cat="bug">
+            <span class="fb-orb" data-art="bug" aria-hidden="true"></span>
+            <span class="fb-cat-name">Something’s broken</span>
+          </button>
+          <button type="button" class="fb-cat" role="radio" aria-checked="false" data-cat="idea">
+            <span class="fb-orb" data-art="idea" aria-hidden="true"></span>
+            <span class="fb-cat-name">I have an idea</span>
+          </button>
+          <button type="button" class="fb-cat" role="radio" aria-checked="false" data-cat="love">
+            <span class="fb-orb" data-art="love" aria-hidden="true"></span>
+            <span class="fb-cat-name">I love this!</span>
+          </button>
+        </div>
+        <label class="fb-label" for="fbText">Tell us more</label>
+        <textarea id="fbText" rows="4" maxlength="600" placeholder="Type your message here…" enterkeyhint="done" autocapitalize="sentences"></textarea>
+        <p class="fb-hint" id="fbHint" role="status" aria-live="polite"></p>
+      </div>
+      <div class="fb-done" id="fbDoneView" hidden>
+        <span class="fb-done-orb" data-art="dish" data-star="1" aria-hidden="true"></span>
+        <h2 id="fbDoneTitle">Message sent to Mission Control!</h2>
+        <p id="fbDoneText"></p>
+      </div>
+      <div class="score-actions fb-actions" id="fbActions">
+        <button type="button" class="btn ghost" id="fbClose">Close</button>
+        <button type="button" class="btn primary" id="fbSend">🚀 Send</button>
       </div>
     </div>
   </div>

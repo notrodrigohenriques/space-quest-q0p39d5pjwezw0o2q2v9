@@ -2009,6 +2009,320 @@
     $("pinOverlay").hidden = true;
   }
 
+  /* ===== Message Mission Control: Ragnar's feedback =====
+     A tiny form (bug / idea / love it + a few words). Notes are saved on the iPad first, then sent
+     to a relay (data.json -> feedback.url) that holds the real secret. Offline or failed sends stay
+     in the queue and are retried; the relay ignores repeats by id. */
+  const APP_VERSION = "v19"; /* keep in step with the sw.js cache name */
+  const FB_QUEUE_KEY = "ragnar-quest-feedback-queue-v1";
+  const FB_MAX_CHARS = 600;
+  const FB_QUEUE_MAX = 20;
+  const FB_KEEP_MS = 14 * 24 * 3600 * 1000;
+  const FB_PERMANENT = { "bad-category": 1, "empty": 1, "too-large": 1 };
+  const FB_CREAM = "#fff6e5";
+  const FB_LABEL = { bug: "bug report", idea: "idea", love: "love note" };
+  let fbCat = "";
+  let fbBusy = false;
+  let fbFlushing = null;
+  let fbFails = 0;
+  let fbTimer = null;
+  let fbMemQueue = null;
+
+  function fbConfig() {
+    const f = (data && data.feedback) || {};
+    return { url: String(f.url || ""), key: String(f.key || "") };
+  }
+
+  function fbLoad() {
+    if (fbMemQueue) return fbMemQueue;
+    try {
+      const a = JSON.parse(localStorage.getItem(FB_QUEUE_KEY) || "[]");
+      return Array.isArray(a) ? a : [];
+    } catch (err) { return []; }
+  }
+
+  function fbSave(list) {
+    const now = Date.now();
+    const keep = list.filter((i) => i && now - (i.queuedAt || now) < FB_KEEP_MS).slice(-FB_QUEUE_MAX);
+    try { localStorage.setItem(FB_QUEUE_KEY, JSON.stringify(keep)); fbMemQueue = null; }
+    catch (err) { fbMemQueue = keep; }
+    fbRenderQueued();
+    return keep;
+  }
+
+  function fbRenderQueued() {
+    const el = $("mcQueued");
+    if (!el) return;
+    const n = fbLoad().length;
+    el.hidden = !n;
+    el.textContent = n ? `✈️ ${n} message${n === 1 ? "" : "s"} waiting to fly` : "";
+  }
+
+  function fbScreen() {
+    const profile = $("profileView");
+    return profile && !profile.hidden ? "profile" : "home";
+  }
+
+  function fbId() {
+    try {
+      if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    } catch (err) { /* fall through */ }
+    return "fb-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+  }
+
+  /* Send one note. Returns "sent", "drop" (the relay will never accept it) or "retry". */
+  async function fbPost(item) {
+    const { url, key } = fbConfig();
+    if (!url || !key) return "retry";
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          key, id: item.id, message: item.message, category: item.category,
+          screen: item.screen, sentAt: item.sentAt, appVersion: item.appVersion,
+        }),
+        redirect: "follow",
+      });
+      const json = await res.json().catch(() => null);
+      if (json && json.ok === true) return "sent";
+      if (json && FB_PERMANENT[json.error]) return "drop";
+      return "retry";
+    } catch (err) {
+      return "retry";
+    }
+  }
+
+  function fbFlush() {
+    if (fbFlushing) return fbFlushing;
+    fbFlushing = (async () => {
+      let allSent = true;
+      try {
+        for (;;) {
+          const list = fbLoad();
+          if (!list.length) break;
+          const item = list[0];
+          const out = await fbPost(item);
+          if (out === "retry") {
+            allSent = false;
+            fbSave(list.map((i, idx) => (idx === 0 ? Object.assign({}, i, { tries: (i.tries || 0) + 1 }) : i)));
+            break;
+          }
+          fbSave(list.slice(1));
+        }
+      } finally {
+        fbFlushing = null;
+      }
+      fbFails = allSent ? 0 : fbFails + 1;
+      fbScheduleRetry();
+      return allSent;
+    })();
+    return fbFlushing;
+  }
+
+  function fbScheduleRetry() {
+    if (fbTimer) { clearTimeout(fbTimer); fbTimer = null; }
+    if (!fbLoad().length) return;
+    const delay = Math.min(5 * 60 * 1000, 20000 * Math.pow(2, Math.max(0, fbFails - 1)));
+    fbTimer = setTimeout(() => { fbTimer = null; fbFlush(); }, delay);
+  }
+
+  /* Flat orbs: same recipe as the voyage planets (flat fill, lower-right shade, cream glyph). */
+  function fbOrbSvg(kind, star) {
+    const uid = "fb" + kind + (star ? "s" : "") + Math.random().toString(36).slice(2, 6);
+    const disc = { dish: "#3fd0c9", bug: "#ff7a59", idea: "#ffc14d", love: "#ff8fa3" }[kind];
+    const cr = FB_CREAM;
+    const glyph = {
+      dish: `
+        <rect x="28.4" y="42" width="5.2" height="15" rx="2.6" fill="#e9d6b4"/>
+        <rect x="21" y="55" width="20" height="6.5" rx="3.2" fill="#e9d6b4"/>
+        <path d="M31 38 L44.5 20.7" stroke="${cr}" stroke-width="3.2" stroke-linecap="round"/>
+        <g transform="translate(31 38) rotate(38)"><path d="M-19 0 A19 19 0 0 0 19 0 Z" fill="${cr}"/></g>
+        <circle cx="44.5" cy="20.7" r="4.6" fill="#ffd166"/>
+        <path d="M47.1 11 A10 10 0 0 1 54.5 19.8" fill="none" stroke="${cr}" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M48.2 5.6 A15 15 0 0 1 59.6 19.2" fill="none" stroke="${cr}" stroke-width="3.2" stroke-linecap="round" opacity=".75"/>`,
+      bug: `
+        <g stroke="${cr}" stroke-width="3.4" stroke-linecap="round" fill="none">
+          <path d="M27 33 L19 29 M26 41 L17 41 M27 49 L19 54 M47 33 L55 29 M48 41 L57 41 M47 49 L55 54 M33 18 L30 12 M41 18 L44 12"/>
+        </g>
+        <ellipse cx="37" cy="42" rx="11.5" ry="14.5" fill="${cr}"/>
+        <circle cx="37" cy="25" r="7" fill="${cr}"/>
+        <circle cx="33" cy="38" r="2.6" fill="#ff7a59"/><circle cx="41.5" cy="43" r="2.6" fill="#ff7a59"/><circle cx="35" cy="49" r="2.2" fill="#ff7a59"/>`,
+      idea: `
+        <g stroke="${cr}" stroke-width="3.4" stroke-linecap="round">
+          <path d="M37 9 L37 14 M18 18 L22 22 M56 18 L52 22 M12 33 L17 33 M62 33 L57 33"/>
+        </g>
+        <circle cx="37" cy="33" r="14" fill="${cr}"/>
+        <path d="M30 44 L44 44 L42 54 L32 54 Z" fill="${cr}"/>
+        <rect x="31" y="55" width="12" height="5.5" rx="2.5" fill="#e9d6b4"/>
+        <path d="M33 31 Q37 24 41 31" fill="none" stroke="#ffc14d" stroke-width="3" stroke-linecap="round"/>`,
+      love: `
+        <path d="M37 55 C16 41 19 24 30 24 C34 24 36.5 26.5 37 29 C37.5 26.5 40 24 44 24 C55 24 58 41 37 55 Z" fill="${cr}"/>`
+    }[kind];
+    return `<svg viewBox="0 0 74 74" aria-hidden="true" focusable="false"><defs>
+      <mask id="${uid}"><circle cx="37" cy="37" r="37" fill="#fff"/><circle cx="27" cy="29" r="37" fill="#000"/></mask></defs>
+      <circle cx="37" cy="37" r="37" fill="${disc}"/>
+      <rect width="74" height="74" fill="rgba(0,0,0,.18)" mask="url(#${uid})"/>${glyph}</svg>`;
+  }
+
+  function fbPaintOrbs() {
+    document.querySelectorAll("[data-art]").forEach((el) => {
+      if (el.firstChild) return;
+      el.innerHTML = fbOrbSvg(el.getAttribute("data-art"), el.getAttribute("data-star") === "1");
+    });
+  }
+
+  function fbSetCat(cat) {
+    fbCat = cat;
+    document.querySelectorAll("#fbCats .fb-cat").forEach((b) => {
+      b.setAttribute("aria-checked", b.getAttribute("data-cat") === cat ? "true" : "false");
+    });
+    fbHint("");
+  }
+
+  function fbHint(text, ok) {
+    const h = $("fbHint");
+    if (!h) return;
+    h.textContent = text || "";
+    h.classList.toggle("ok", Boolean(ok));
+  }
+
+  /* Keep the popup above the iPad keyboard: follow the visual viewport while it is open. */
+  function fbFitViewport() {
+    const ov = $("fbOverlay");
+    const vv = window.visualViewport;
+    if (!ov || ov.hidden || !vv) return;
+    ov.style.top = Math.round(vv.offsetTop) + "px";
+    ov.style.bottom = "auto";
+    ov.style.height = Math.round(vv.height) + "px";
+    document.documentElement.style.setProperty("--app-h", Math.round(vv.height) + "px");
+  }
+
+  function fbUnfitViewport() {
+    const ov = $("fbOverlay");
+    if (ov) { ov.style.top = ""; ov.style.bottom = ""; ov.style.height = ""; }
+    syncAppHeight();
+  }
+
+  function openFeedback() {
+    const ov = $("fbOverlay");
+    if (!ov) return;
+    fbPaintOrbs();
+    fbCat = "";
+    fbSetCat("");
+    $("fbText").value = "";
+    fbHint("");
+    $("fbFormView").hidden = false;
+    $("fbDoneView").hidden = true;
+    $("fbSend").hidden = false;
+    $("fbSend").disabled = false;
+    $("fbSend").textContent = "🚀 Send";
+    $("fbClose").textContent = "Close";
+    syncAppHeight();
+    ov.hidden = false;
+    document.body.classList.add("fb-open");
+    fbFitViewport();
+    const first = document.querySelector("#fbCats .fb-cat");
+    if (first) { try { first.focus({ preventScroll: true }); } catch (err) { first.focus(); } }
+    const body = ov.querySelector(".fb-modal");
+    if (body) body.scrollTop = 0;
+  }
+
+  function closeFeedback(force) {
+    const ov = $("fbOverlay");
+    if (!ov || ov.hidden) return;
+    if (fbBusy && !force) return;
+    ov.hidden = true;
+    document.body.classList.remove("fb-open");
+    fbUnfitViewport();
+    const btn = $("mcBtn");
+    if (btn) { try { btn.focus({ preventScroll: true }); } catch (err) { /* ignore */ } }
+  }
+
+  async function sendFeedback() {
+    if (fbBusy) return;
+    const text = $("fbText").value.replace(/\s+/g, " ").trim();
+    if (!fbCat) {
+      fbHint("Tap a picture first: bug, idea, or love it!");
+      const c = $("fbCats");
+      c.classList.remove("nudge"); void c.offsetWidth; c.classList.add("nudge");
+      return;
+    }
+    if (!text) {
+      fbHint("Type a few words so we know what you mean.");
+      $("fbText").focus();
+      return;
+    }
+    fbBusy = true;
+    const send = $("fbSend");
+    send.disabled = true;
+    send.textContent = "Sending…";
+    const item = {
+      id: fbId(), message: text.slice(0, FB_MAX_CHARS), category: fbCat, screen: fbScreen(),
+      sentAt: new Date().toISOString(), appVersion: APP_VERSION, queuedAt: Date.now(), tries: 0,
+    };
+    fbSave(fbLoad().concat(item));
+    let delivered = false;
+    if (navigator.onLine !== false) {
+      const timeout = new Promise((resolve) => setTimeout(resolve, 12000));
+      await Promise.race([fbFlush(), timeout]);
+      delivered = !fbLoad().some((i) => i.id === item.id);
+    }
+    fbBusy = false;
+    showFeedbackDone(item.category, delivered);
+  }
+
+  function showFeedbackDone(cat, delivered) {
+    fbPaintOrbs();
+    $("fbFormView").hidden = true;
+    const done = $("fbDoneView");
+    done.hidden = false;
+    done.classList.toggle("saved", !delivered);
+    $("fbDoneTitle").textContent = delivered ? "Message sent to Mission Control!" : "Message saved!";
+    $("fbDoneText").textContent = delivered
+      ? `Thanks, Ragnar! Your ${FB_LABEL[cat] || "message"} is zooming through space.`
+      : "It will zoom off to Mission Control as soon as the internet is back.";
+    $("fbSend").hidden = true;
+    $("fbClose").textContent = "Awesome!";
+    $("fbClose").classList.add("primary");
+    $("fbClose").classList.remove("ghost");
+    const modal = document.querySelector(".fb-modal");
+    if (modal) modal.scrollTop = 0;
+  }
+
+  function initFeedback() {
+    fbPaintOrbs();
+    fbRenderQueued();
+    $("mcBtn").addEventListener("click", () => {
+      $("fbClose").classList.add("ghost");
+      $("fbClose").classList.remove("primary");
+      openFeedback();
+    });
+    $("fbClose").addEventListener("click", () => closeFeedback());
+    $("fbSend").addEventListener("click", sendFeedback);
+    $("fbCats").addEventListener("click", (ev) => {
+      const b = ev.target && ev.target.closest && ev.target.closest(".fb-cat");
+      if (b) fbSetCat(b.getAttribute("data-cat"));
+    });
+    $("fbText").addEventListener("input", () => fbHint(""));
+    const ov = $("fbOverlay");
+    ov.addEventListener("click", (ev) => {
+      if (ev.target !== ov) return;
+      const typing = !$("fbFormView").hidden && $("fbText").value.trim();
+      if (!typing) closeFeedback();
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && !$("fbOverlay").hidden) closeFeedback();
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", fbFitViewport);
+      window.visualViewport.addEventListener("scroll", fbFitViewport);
+    }
+    window.addEventListener("online", () => { fbFails = 0; fbFlush(); });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && fbLoad().length) fbFlush(); });
+    if (fbLoad().length) fbFlush();
+  }
+
   function bind() {
     $("pagePhoto").addEventListener("change", (ev) => {
       const file = ev.target.files && ev.target.files[0];
@@ -2066,6 +2380,7 @@
     }
     const profileBack = $("profileBackBtn");
     if (profileBack) profileBack.addEventListener("click", () => showHome());
+    initFeedback();
     window.addEventListener("popstate", () => {
       if (currentViewParam() === "profile") showProfile({ push: false });
       else showHome({ push: false });
