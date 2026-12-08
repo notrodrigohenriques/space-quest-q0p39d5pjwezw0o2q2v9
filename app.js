@@ -886,6 +886,10 @@
   /* Popups are capped to the visible height. Setting it from innerHeight (instead of CSS dvh/svh)
      keeps them reachable on older iPadOS and in the home-screen app. */
   function syncAppHeight() {
+    /* While the feedback popup is open it follows the visible area (above the iPad keyboard).
+       A plain window resize must not reset --app-h to the full screen height. */
+    const fb = $("fbOverlay");
+    if (fb && !fb.hidden && window.visualViewport) { fbFitViewport(); return; }
     const h = window.innerHeight || document.documentElement.clientHeight;
     if (h) document.documentElement.style.setProperty("--app-h", Math.round(h) + "px");
   }
@@ -2353,7 +2357,7 @@
      A tiny form (bug / idea / love it + a few words). Notes are saved on the iPad first, then sent
      to a relay (data.json -> feedback.url) that holds the real secret. Offline or failed sends stay
      in the queue and are retried; the relay ignores repeats by id. */
-  const APP_VERSION = "v22"; /* keep in step with the sw.js cache name */
+  const APP_VERSION = "v23"; /* keep in step with the sw.js cache name */
   const FB_QUEUE_KEY = "ragnar-quest-feedback-queue-v1";
   const FB_MAX_CHARS = 600;
   const FB_QUEUE_MAX = 20;
@@ -2362,6 +2366,7 @@
   const FB_CREAM = "#fff6e5";
   const FB_LABEL = { bug: "bug report", idea: "idea", love: "love note" };
   let fbCat = "";
+  let fbCatsExpanded = false; /* v2: true after tapping the slim category pill to see the three tiles again */
   let fbBusy = false;
   let fbFlushing = null;
   let fbFails = 0;
@@ -2541,10 +2546,41 @@
 
   function fbSetCat(cat) {
     fbCat = cat;
+    if (cat) fbCatsExpanded = false; /* picking a tile folds the choices back into the slim pill */
     document.querySelectorAll("#fbCats .fb-cat").forEach((b) => {
       b.setAttribute("aria-checked", b.getAttribute("data-cat") === cat ? "true" : "false");
     });
     fbHint("");
+    fbSyncCats();
+  }
+
+  /* Feedback v2/v3: while typing with the keyboard open (.fb-kbd, any orientation, set by fbFitViewport),
+     the three category tiles fold into one slim pill that shows the picked category.
+     Tapping the pill brings the tiles back. */
+  const FB_CAT_NAME = {
+    bug: "Something’s broken",
+    idea: "I have an idea",
+    love: "I love this!",
+  };
+
+  function fbSyncCats() {
+    const modal = document.querySelector("#fbOverlay .fb-modal");
+    const row = $("fbCatRow");
+    if (!modal || !row) return;
+    const collapse = modal.classList.contains("fb-kbd") && !!fbCat && !fbCatsExpanded && !$("fbFormView").hidden;
+    modal.classList.toggle("fb-cats-collapsed", collapse);
+    row.hidden = !collapse;
+    const chip = $("fbCatChip");
+    if (chip) {
+      const orb = chip.querySelector(".fb-chip-orb");
+      if (fbCat && orb.getAttribute("data-art") !== fbCat) {
+        orb.setAttribute("data-art", fbCat);
+        orb.innerHTML = fbOrbSvg(fbCat, false);
+      }
+      $("fbChipName").textContent = FB_CAT_NAME[fbCat] || "";
+      chip.setAttribute("aria-expanded", fbCatsExpanded ? "true" : "false");
+      chip.setAttribute("aria-label", `${FB_CAT_NAME[fbCat] || "Category"} picked. Tap to change.`);
+    }
   }
 
   function fbHint(text, ok) {
@@ -2563,11 +2599,41 @@
     ov.style.bottom = "auto";
     ov.style.height = Math.round(vv.height) + "px";
     document.documentElement.style.setProperty("--app-h", Math.round(vv.height) + "px");
+    const modal = ov.querySelector(".fb-modal");
+    const full = window.innerHeight || document.documentElement.clientHeight;
+    const kbdOpen = full - vv.height > 120; /* software keyboard is up */
+    const kb = kbdOpen && vv.height < 600;  /* ...on a short visible area: compact sizes (landscape iPad, phone) */
+    if (modal) {
+      modal.classList.toggle("fb-kb", kb);
+      modal.classList.toggle("fb-kbd", kbdOpen);
+    }
+    if (!kbdOpen) fbCatsExpanded = false;
+    fbSyncCats();
+    if (kb && document.activeElement === $("fbText")) fbRevealText();
+  }
+
+  /* Scroll the message box into the visible part of the form (above the Close/Send footer). */
+  function fbRevealText() {
+    const ta = $("fbText");
+    const form = $("fbFormView");
+    if (!ta || !form || form.hidden) return;
+    const fr = form.getBoundingClientRect();
+    const tr = ta.getBoundingClientRect();
+    const label = form.querySelector(".fb-label");
+    const top = label ? Math.min(tr.top, label.getBoundingClientRect().top) : tr.top;
+    if (tr.bottom > fr.bottom - 4) form.scrollTop += tr.bottom - (fr.bottom - 4);
+    else if (top < fr.top + 4) form.scrollTop -= (fr.top + 4) - top;
   }
 
   function fbUnfitViewport() {
     const ov = $("fbOverlay");
-    if (ov) { ov.style.top = ""; ov.style.bottom = ""; ov.style.height = ""; }
+    if (ov) {
+      ov.style.top = ""; ov.style.bottom = ""; ov.style.height = "";
+      const modal = ov.querySelector(".fb-modal");
+      if (modal) { modal.classList.remove("fb-kb"); modal.classList.remove("fb-kbd"); modal.classList.remove("fb-cats-collapsed"); }
+    }
+    fbCatsExpanded = false;
+    fbSyncCats();
     syncAppHeight();
   }
 
@@ -2671,7 +2737,25 @@
       const b = ev.target && ev.target.closest && ev.target.closest(".fb-cat");
       if (b) fbSetCat(b.getAttribute("data-cat"));
     });
+    /* Keep the keyboard up (and the text box focused) when the pill or a tile is tapped. */
+    ["fbCatChip", "fbCats"].forEach((id) => {
+      const el = $(id);
+      if (!el) return;
+      el.addEventListener("pointerdown", (ev) => { if (document.activeElement === $("fbText")) ev.preventDefault(); });
+      el.addEventListener("mousedown", (ev) => { if (document.activeElement === $("fbText")) ev.preventDefault(); });
+    });
+    const chip = $("fbCatChip");
+    if (chip) chip.addEventListener("click", () => {
+      fbCatsExpanded = !fbCatsExpanded;
+      fbSyncCats();
+      const first = document.querySelector(`#fbCats [data-cat="${fbCat}"]`) || document.querySelector("#fbCats .fb-cat");
+      if (fbCatsExpanded && first && document.activeElement !== $("fbText")) { try { first.focus({ preventScroll: true }); } catch (err) { /* ignore */ } }
+    });
     $("fbText").addEventListener("input", () => fbHint(""));
+    $("fbText").addEventListener("focus", () => {
+      fbRevealText();
+      setTimeout(fbRevealText, 350); /* after the keyboard finishes sliding up */
+    });
     const ov = $("fbOverlay");
     ov.addEventListener("click", (ev) => {
       if (ev.target !== ov) return;

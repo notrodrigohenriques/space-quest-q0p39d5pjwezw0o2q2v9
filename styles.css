@@ -1061,6 +1061,26 @@ body.shot-backfill .alerts-on { display: none !important; }
 .fb-hint { min-height: 24px; margin: 8px 2px 10px; font-size: 17px; color: #ffb4a0; }
 .fb-hint.ok { color: var(--mint); }
 .fb-actions { display: flex; gap: 12px; }
+/* Feedback popup: the form scrolls on its own; Close/Send are a normal footer that always stays in view
+   (no sticky overlap over the message box when the iPad keyboard shrinks the visible area). */
+.fb-modal {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.fb-modal > .fb-body,
+.fb-modal > .fb-done {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+}
+.fb-modal > .fb-actions {
+  position: relative;
+  flex: 0 0 auto;
+}
 .fb-actions .btn { flex: 1 1 0; min-width: 0; }
 .fb-actions .btn.primary { flex: 2 1 0; }
 .fb-done { text-align: center; padding: 14px 4px 10px; display: flex; flex-direction: column; align-items: center; }
@@ -1084,6 +1104,17 @@ body.fb-open { overflow: hidden; }
   .fb-done p { font-size: 18px; }
   .fb-actions { margin: 0 -16px; }
 }
+/* Keyboard open on a short visible area (class set by app.js). Same stacked tiles, just smaller. */
+.fb-modal.fb-kb { padding-top: 12px; }
+.fb-modal.fb-kb .kicker { font-size: 13px; }
+.fb-modal.fb-kb h2 { font-size: 22px; margin-bottom: 6px; }
+.fb-modal.fb-kb .fb-cats { margin-bottom: 10px; gap: 8px; }
+.fb-modal.fb-kb .fb-cat { padding: 8px 4px 8px; gap: 6px; }
+.fb-modal.fb-kb .fb-cat .fb-orb, .fb-modal.fb-kb .fb-cat .fb-orb svg { width: 44px; height: 44px; }
+.fb-modal.fb-kb .fb-cat[aria-checked="true"] .fb-orb { outline-width: 3px; outline-offset: 3px; }
+.fb-modal.fb-kb #fbText { min-height: 0; height: 76px; }
+.fb-modal.fb-kb .fb-hint { margin: 4px 2px 4px; min-height: 0; }
+.fb-modal.fb-kb .fb-actions { padding-top: 8px; padding-bottom: 10px; }
 @media (max-width: 480px) {
   .mc-btn { padding: 16px 16px; gap: 14px; }
   .mc-title { font-size: 22px; }
@@ -1225,3 +1256,32 @@ body.qc-open { overflow: hidden; }
 }
 
 .strengths li.is-new { position: relative; }
+
+/* ===== Feedback v2/v3: collapse the three category tiles while typing with the keyboard open =====
+   When .fb-kbd (keyboard open, any orientation, set by app.js) AND a category is picked (.fb-cats-collapsed).
+   The three tiles (.fb-cats) are hidden and one slim pill shows the picked category. Tap it to bring the tiles back. */
+.fb-cat-row { display: flex; justify-content: flex-start; margin: 0 0 8px; }
+.fb-cat-row[hidden] { display: none; }
+.fb-cat-chip {
+  appearance: none; cursor: pointer; color: var(--ink); font-family: var(--font);
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px; padding: 3px 14px 3px 4px;
+  background: rgba(255, 209, 102, 0.14);
+  border: 2px solid var(--gold);
+  border-radius: 999px;
+}
+.fb-cat-chip:active { transform: scale(0.97); }
+.fb-cat-chip:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.fb-chip-orb, .fb-chip-orb svg { width: 32px; height: 32px; }
+.fb-chip-orb svg { filter: none; }
+.fb-chip-name { font-size: 17px; font-weight: 650; line-height: 1.15; white-space: nowrap; }
+.fb-chip-change {
+  margin-left: 4px; padding-left: 10px;
+  border-left: 1px solid rgba(255, 246, 229, 0.22);
+  font-size: 14px; font-weight: 600; color: var(--mint); letter-spacing: .02em;
+}
+/* Fill the visible area while collapsed so the freed space goes to the text box. */
+.fb-modal.fb-cats-collapsed { align-self: stretch; }
+.fb-modal.fb-cats-collapsed > .fb-body:not([hidden]) { display: flex; flex-direction: column; }
+.fb-modal.fb-cats-collapsed .fb-cats { display: none; }
+.fb-modal.fb-cats-collapsed #fbText { flex: 1 1 auto; height: auto; min-height: 76px; }

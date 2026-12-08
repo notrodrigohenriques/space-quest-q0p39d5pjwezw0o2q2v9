@@ -221,6 +221,13 @@
             <span class="fb-cat-name">I love this!</span>
           </button>
         </div>
+        <div class="fb-cat-row" id="fbCatRow" hidden>
+          <button type="button" class="fb-cat-chip" id="fbCatChip" aria-expanded="false" aria-controls="fbCats">
+            <span class="fb-orb fb-chip-orb" aria-hidden="true"></span>
+            <span class="fb-chip-name" id="fbChipName"></span>
+            <span class="fb-chip-change" aria-hidden="true">Change</span>
+          </button>
+        </div>
         <label class="fb-label" for="fbText">Tell us more</label>
         <textarea id="fbText" rows="4" maxlength="600" placeholder="Type your message here…" enterkeyhint="done" autocapitalize="sentences"></textarea>
         <p class="fb-hint" id="fbHint" role="status" aria-live="polite"></p>
