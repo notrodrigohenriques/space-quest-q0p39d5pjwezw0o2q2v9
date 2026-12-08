@@ -2334,7 +2334,7 @@
      A tiny form (bug / idea / love it + a few words). Notes are saved on the iPad first, then sent
      to a relay (data.json -> feedback.url) that holds the real secret. Offline or failed sends stay
      in the queue and are retried; the relay ignores repeats by id. */
-  const APP_VERSION = "v20"; /* keep in step with the sw.js cache name */
+  const APP_VERSION = "v21"; /* keep in step with the sw.js cache name */
   const FB_QUEUE_KEY = "ragnar-quest-feedback-queue-v1";
   const FB_MAX_CHARS = 600;
   const FB_QUEUE_MAX = 20;

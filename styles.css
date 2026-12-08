@@ -65,7 +65,7 @@ header, main, footer { position: relative; z-index: 1; }
 main { max-width: 880px; margin: 0 auto; display: grid; gap: 22px; grid-template-columns: minmax(0, 1fr); }
 .top {
   max-width: 880px;
-  margin: 0 auto 10px;
+  margin: 0 auto 22px;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -679,7 +679,7 @@ body.shot-score .foot { display: none !important; }
 
 .profile-top {
   max-width: 880px;
-  margin: 0 auto 10px;
+  margin: 0 auto 16px;
   display: flex;
   align-items: center;
   gap: 12px;
