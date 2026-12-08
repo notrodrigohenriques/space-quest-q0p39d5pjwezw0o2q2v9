@@ -592,13 +592,23 @@
         "spelling-and-punctuation": 7
       },
       "note": "You taught how to build a spaceship step by step \u2014 First scrap metal, Then a big core, Next wings, Then thrusters, and Lastly a test drive! If a word doesn't fit, start it on the next line instead of running it off the edge."
+    },
+    "2026-12-07": {
+      "title": "Letter Quest: Dear Santa",
+      "scores": {
+        "handwriting": 7,
+        "details": 6,
+        "sentence-variety": 7,
+        "spelling-and-punctuation": 8
+      },
+      "note": "You asked Santa for a trampoline that bounces from Spring to Fall and magnet fishing gear to find stuff in lakes without swimming \u2014 great ideas! All three power-ups are done: commas after \"Dear Santa,\" and \"Love,\" plus a capital R on Ragnar. Next time, tell Santa why one wish matters to you."
     }
   },
   "progress": {
-    "xp": 110,
-    "stars": 33,
-    "streak": 11,
-    "lastCompletedDate": "2026-12-06",
+    "xp": 120,
+    "stars": 36,
+    "streak": 12,
+    "lastCompletedDate": "2026-12-07",
     "completed": {
       "2026-11-26": {
         "stars": 3,
@@ -651,6 +661,11 @@
         "source": "photo"
       },
       "2026-12-06": {
+        "stars": 3,
+        "xp": 10,
+        "source": "photo"
+      },
+      "2026-12-07": {
         "stars": 3,
         "xp": 10,
         "source": "photo"
