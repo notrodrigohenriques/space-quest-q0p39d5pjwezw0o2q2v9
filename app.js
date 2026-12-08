@@ -22,6 +22,8 @@
   let lastRefreshAt = 0;
   let uploadNoteState = null;
   let pendingQuestDate = null;
+  let pendingResnap = null;
+  let qcLastUrl = null;
   let stackViewIndex = 0;
   let caughtUpNotice = null;
   let permissionWatcherBound = false;
@@ -439,6 +441,7 @@
       ? `<button type="button" class="btn primary block" disabled aria-disabled="true">${escapeHtml(btnLabel)}</button>
          <p class="snap-lock-hint">${escapeHtml(lockHint)}</p>`
       : `<button type="button" class="btn primary block snap-btn" data-date="${escapeHtml(date)}">${escapeHtml(btnLabel)}</button>
+         <p class="snap-tip">Tip: hold the iPad right above your page, so the writing fills the screen.</p>
          ${opts && opts.showNote ? `<p class="upload-note" id="uploadNote"></p>` : ""}`;
     const role = opts && opts.back ? `button` : undefined;
     const aria = kind === "catchup"
@@ -559,6 +562,7 @@
         const date = btn.getAttribute("data-date");
         if (!snapAllowed(date)) return;
         pendingQuestDate = date;
+        pendingResnap = null;
         const note = $("previewDateNote");
         if (note) note.textContent = `If the writing is easy to see, you’re ready. This will be saved as your ${shortPageDate(date)} page.`;
         $("pagePhoto").click();
@@ -1128,6 +1132,7 @@
       setAlertsOnState();
     }
     renderAlerts();
+    renderResnap();
     updateAppBadge();
     const shot = params.get("shot");
     if (shot === "map") document.body.classList.add("shot-map");
@@ -1682,15 +1687,196 @@
     pendingBlob = null;
   }
 
+  /* ===== Instant photo check (runs on the iPad, before anything is saved or sent) =====
+     Looks at a small copy of the photo: size, how dark, how sharp, how much of the frame is paper,
+     and whether a hand is in the way. Thresholds were tuned on Ragnar's real journal photos. */
+  const QC = {
+    minLongEdge: 1000,   // px, after the 2000px compress
+    minShortEdge: 700,
+    darkP95: 75,         // paper brightness (95th percentile of luminance, 0-255)
+    sharpMin: 70,        // variance of the Laplacian over the paper area
+    fillMin: 0.63,       // share of the frame that is paper
+    handMax: 0.04,       // share of the frame that is skin-coloured
+    target: 700,         // analysis copy is the photo averaged down to about this many px on the long edge
+  };
+
+  async function analyzePhoto(blob) {
+    const bmp = await createImageBitmap(blob);
+    const W = bmp.width;
+    const H = bmp.height;
+    const full = document.createElement("canvas");
+    full.width = W;
+    full.height = H;
+    const fctx = full.getContext("2d", { willReadFrequently: true });
+    fctx.drawImage(bmp, 0, 0);
+    if (bmp.close) bmp.close();
+    const px = fctx.getImageData(0, 0, W, H).data;
+    // Area-average down by a whole number so every browser gets the same small picture.
+    const k = Math.max(1, Math.round(Math.max(W, H) / QC.target));
+    const w = Math.floor(W / k);
+    const h = Math.floor(H / k);
+    const n = w * h;
+    const lum = new Float32Array(n);
+    const paper = new Uint8Array(n);
+    const hist = new Uint32Array(256);
+    const R = new Float32Array(n);
+    const G = new Float32Array(n);
+    const B = new Float32Array(n);
+    const area = k * k;
+    for (let y = 0; y < h; y += 1) {
+      for (let x = 0; x < w; x += 1) {
+        let r = 0;
+        let g = 0;
+        let b = 0;
+        for (let dy = 0; dy < k; dy += 1) {
+          let i = ((y * k + dy) * W + x * k) * 4;
+          for (let dx = 0; dx < k; dx += 1) {
+            r += px[i];
+            g += px[i + 1];
+            b += px[i + 2];
+            i += 4;
+          }
+        }
+        const j = y * w + x;
+        R[j] = r / area;
+        G[j] = g / area;
+        B[j] = b / area;
+        const l = 0.299 * R[j] + 0.587 * G[j] + 0.114 * B[j];
+        lum[j] = l;
+        hist[Math.min(255, l | 0)] += 1;
+      }
+    }
+    // 95th percentile of brightness = how bright the paper is in this photo
+    let acc = 0;
+    let p95 = 0;
+    for (let v = 0; v < 256; v += 1) {
+      acc += hist[v];
+      if (acc >= n * 0.95) { p95 = v; break; }
+    }
+    let paperCount = 0;
+    let skinCount = 0;
+    for (let j = 0; j < n; j += 1) {
+      const mx = Math.max(R[j], G[j], B[j]);
+      const mn = Math.min(R[j], G[j], B[j]);
+      const sat = mx > 0 ? (mx - mn) / mx : 0;
+      if (lum[j] > 0.45 * p95 && sat < 0.35) { paper[j] = 1; paperCount += 1; }
+      else if (R[j] > G[j] * 1.3 && G[j] > B[j] * 1.1 && sat > 0.33 && sat < 0.7 && lum[j] > 55 && R[j] > 100) skinCount += 1;
+    }
+    // Sharpness: variance of the Laplacian, only near paper (so the dark desk does not count)
+    const rad = 6;
+    const ii = new Int32Array((w + 1) * (h + 1));
+    for (let y = 0; y < h; y += 1) {
+      let row = 0;
+      for (let x = 0; x < w; x += 1) {
+        row += paper[y * w + x];
+        ii[(y + 1) * (w + 1) + x + 1] = ii[y * (w + 1) + x + 1] + row;
+      }
+    }
+    let cnt = 0;
+    let sum = 0;
+    let sum2 = 0;
+    for (let y = 1; y < h - 1; y += 1) {
+      const y0 = Math.max(0, y - rad);
+      const y1 = Math.min(h, y + rad + 1);
+      for (let x = 1; x < w - 1; x += 1) {
+        const x0 = Math.max(0, x - rad);
+        const x1 = Math.min(w, x + rad + 1);
+        const boxN = (x1 - x0) * (y1 - y0);
+        const boxP = ii[y1 * (w + 1) + x1] - ii[y0 * (w + 1) + x1] - ii[y1 * (w + 1) + x0] + ii[y0 * (w + 1) + x0];
+        if (boxP * 2 <= boxN) continue;
+        const j = y * w + x;
+        const lap = lum[j - w] + lum[j + w] + lum[j - 1] + lum[j + 1] - 4 * lum[j];
+        cnt += 1;
+        sum += lap;
+        sum2 += lap * lap;
+      }
+    }
+    const sharp = cnt > 200 ? sum2 / cnt - (sum / cnt) * (sum / cnt) : 0;
+    const fill = paperCount / n;
+    const hand = skinCount / n;
+    const long = Math.max(W, H);
+    const short = Math.min(W, H);
+    const reasons = [];
+    if (long < QC.minLongEdge || short < QC.minShortEdge) reasons.push("small");
+    if (p95 < QC.darkP95) reasons.push("dark");
+    else if (sharp < QC.sharpMin) reasons.push("blurry");
+    if (p95 >= QC.darkP95 && fill < QC.fillMin) reasons.push("far");
+    if (p95 >= QC.darkP95 && hand > QC.handMax) reasons.push("hand");
+    return { w: W, h: H, p95, fill, hand, sharp, reasons, primary: reasons[0] || null };
+  }
+
+  const QC_COPY = {
+    far: { title: "Too far away!", tip: "Move closer so your page fills the screen.", orb: "far" },
+    blurry: { title: "Too blurry!", tip: "Hold the iPad super still, then snap.", orb: "blur" },
+    dark: { title: "Too dark!", tip: "Turn on a light so your writing shows up.", orb: "dark" },
+    hand: { title: "A hand is in the way!", tip: "Move your fingers off the page, then snap again.", orb: "hand" },
+    small: { title: "This picture is tiny!", tip: "Use the camera to take a new one.", orb: "far" },
+  };
+
+  function showQcWarning(qc, url) {
+    const copy = QC_COPY[qc.primary] || QC_COPY.far;
+    const orb = $("qcOrb");
+    orb.setAttribute("data-art", copy.orb);
+    orb.innerHTML = fbOrbSvg(copy.orb, false);
+    $("qcTitle").textContent = copy.title;
+    $("qcTip").textContent = copy.tip;
+    const extra = qc.primary !== "hand" && qc.reasons.includes("hand") ? QC_COPY.hand.tip : "";
+    $("qcExtra").textContent = extra;
+    $("qcExtra").hidden = !extra;
+    $("qcImage").src = url;
+    syncAppHeight();
+    $("qcOverlay").hidden = false;
+    document.body.classList.add("qc-open");
+    const m = $("qcOverlay").querySelector(".qc-modal");
+    if (m) m.scrollTop = 0;
+    const retake = $("qcRetake");
+    if (retake) { try { retake.focus({ preventScroll: true }); } catch (err) { retake.focus(); } }
+  }
+
+  function hideQcWarning() {
+    $("qcOverlay").hidden = true;
+    $("qcImage").removeAttribute("src");
+    document.body.classList.remove("qc-open");
+  }
+
+  function qcRetake() {
+    hideQcWarning();
+    if (qcLastUrl) { URL.revokeObjectURL(qcLastUrl); qcLastUrl = null; }
+    pendingBlob = null;
+    $("pagePhoto").click();
+  }
+
+  function qcSendAnyway() {
+    const url = qcLastUrl;
+    qcLastUrl = null;
+    hideQcWarning();
+    if (url && pendingBlob) showPreview(url);
+  }
+
   async function onPhotoChosen(file) {
     if (!file) return;
     pendingBlob = await compressImage(file);
     const url = URL.createObjectURL(pendingBlob);
+    let qc = null;
+    try {
+      qc = await analyzePhoto(pendingBlob);
+    } catch (err) {
+      qc = null; // the check must never get in the way of a photo
+    }
+    if (qc && qc.primary) {
+      qcLastUrl = url;
+      showQcWarning(qc, url);
+      return;
+    }
     showPreview(url);
   }
 
   async function confirmPhoto() {
     if (!pendingBlob) return;
+    if (pendingResnap) {
+      await confirmResnapPhoto();
+      return;
+    }
     const date = pendingQuestDate || (stackCards()[0] && stackCards()[0].date);
     const quest = date && (approvedQuestFor(date) || (todayQuest(date) && date === effectiveToday() ? todayQuest(date) : null));
     if (!date || !quest || quest.example || !snapAllowed(date)) return;
@@ -1711,6 +1897,135 @@
     pendingQuestDate = null;
     stackViewIndex = 0;
     playCelebration(date);
+    uploadWithRetry(record);
+  }
+
+  /* ===== Resnap request: "Mission Control needs a clearer photo of your <date> page" =====
+     Set by a grown-up with data.json -> "resnap": { "date", "reason", "requestedAt" }.
+     It clears itself on this iPad once a photo for that date, taken after requestedAt, has uploaded.
+     No stars or XP are given a second time. */
+  const RESNAP_KEY = "ragnar-quest-resnap-v1";
+  let resnapJustSent = null;
+
+  function resnapStore() {
+    try { return JSON.parse(localStorage.getItem(RESNAP_KEY) || "{}") || {}; } catch { return {}; }
+  }
+
+  function resnapSave(obj) {
+    try { localStorage.setItem(RESNAP_KEY, JSON.stringify(obj)); } catch (err) { /* best effort */ }
+  }
+
+  /* The active request from data.json, or null. requestedAt may be an ISO string or epoch ms. */
+  function resnapRequest() {
+    const r = data && data.resnap;
+    if (!r || typeof r !== "object") return null;
+    const date = String(r.date || "");
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+    let at = typeof r.requestedAt === "number" ? r.requestedAt : Date.parse(String(r.requestedAt || ""));
+    const store = resnapStore();
+    if (!Number.isFinite(at)) {
+      // no usable time: count from the first moment this iPad saw the request
+      const seen = store.seen && store.seen[date];
+      at = seen || Date.now();
+      if (!seen) { store.seen = { ...(store.seen || {}), [date]: at }; resnapSave(store); }
+    }
+    return { date, reason: String(r.reason || "").slice(0, 160), at };
+  }
+
+  async function resnapStatus(req) {
+    const store = resnapStore();
+    if (store.done && store.done[req.date] >= req.at) return "done";
+    const rows = await photoRows().catch(() => []);
+    const mine = rows.filter((row) => row.date === req.date && Date.parse(row.createdAt) >= req.at);
+    if (mine.some((row) => row.status === "uploaded")) {
+      resnapSave({ ...store, done: { ...(store.done || {}), [req.date]: Date.now() } });
+      return "done";
+    }
+    if (mine.length) return mine.some((row) => row.status === "pending") && resnapJustSent ? "sending" : "waiting";
+    return "ask";
+  }
+
+  async function photoRows() {
+    const db = await openDB();
+    const rows = await new Promise((resolve, reject) => {
+      const tx = db.transaction("photos", "readonly");
+      const r = tx.objectStore("photos").getAll();
+      r.onsuccess = () => resolve(r.result || []);
+      r.onerror = () => reject(r.error);
+    });
+    db.close();
+    return rows;
+  }
+
+  async function renderResnap() {
+    const card = $("resnapCard");
+    if (!card) return;
+    const req = resnapRequest();
+    if (!req || !isCompleted(req.date)) {
+      // not requested, or that day is still an ordinary open quest: the normal quest card handles it
+      card.hidden = true;
+      return;
+    }
+    let status = await resnapStatus(req);
+    if (status === "done" && resnapJustSent !== req.date) { card.hidden = true; return; }
+    if (status === "done") status = "thanks";
+    const label = shortPageDate(req.date);
+    const title = $("rsTitle");
+    const text = $("rsText");
+    const btn = $("rsBtn");
+    card.setAttribute("data-state", status);
+    if (status === "thanks") {
+      title.textContent = `Thanks for the new ${label} photo!`;
+      text.textContent = "Mission Control has your clearer page.";
+      btn.hidden = true;
+    } else if (status === "sending") {
+      title.textContent = `Sending your new ${label} photo…`;
+      text.textContent = "Hang on, explorer.";
+      btn.hidden = true;
+    } else if (status === "waiting") {
+      title.textContent = `Your new ${label} photo is saved.`;
+      text.textContent = "We’ll send it as soon as the internet is back.";
+      btn.hidden = true;
+    } else {
+      title.textContent = `Retake your ${label} photo`;
+      text.textContent = req.reason || "The writing was hard to see. Try again, closer and steady!";
+      btn.hidden = false;
+      btn.textContent = "📸 Retake";
+      btn.setAttribute("aria-label", `Retake my ${label} page`);
+    }
+    card.hidden = false;
+  }
+
+  function startResnap() {
+    const req = resnapRequest();
+    if (!req) return;
+    pendingResnap = req;
+    pendingQuestDate = req.date;
+    const note = $("previewDateNote");
+    if (note) note.textContent = `This new photo replaces your ${shortPageDate(req.date)} page. No extra stars, just a clearer picture.`;
+    $("pagePhoto").click();
+  }
+
+  async function confirmResnapPhoto() {
+    const req = pendingResnap;
+    if (!req || !pendingBlob) return;
+    $("confirmBtn").disabled = true;
+    const record = {
+      id: `${req.date}-${Date.now()}`,
+      date: req.date,
+      createdAt: new Date().toISOString(),
+      type: pendingBlob.type || "image/jpeg",
+      blob: pendingBlob,
+      status: "pending",
+      resnap: true,
+    };
+    await savePhotoRecord(record);
+    hidePreview();
+    $("confirmBtn").disabled = false;
+    pendingQuestDate = null;
+    pendingResnap = null;
+    resnapJustSent = req.date;
+    renderResnap();
     uploadWithRetry(record);
   }
 
@@ -1815,6 +2130,11 @@
       const json = await res.json().catch(() => ({}));
       if (json && json.ok === false) throw new Error(json.error || "upload-failed");
       await markPhotoStatus(record.id, "uploaded", { uploadedAt: new Date().toISOString() });
+      if (record.resnap) {
+        const store = resnapStore();
+        resnapSave({ ...store, done: { ...(store.done || {}), [record.date]: Date.now() } });
+        renderResnap();
+      }
       if (note) {
         note.className = "upload-note ok";
         note.textContent = "Your page is in the family journal!";
@@ -1824,6 +2144,7 @@
       updateAppBadge();
     } catch (err) {
       await markPhotoStatus(record.id, "failed");
+      if (record.resnap) renderResnap();
       if (note) {
         note.className = "upload-note wait";
         note.textContent = "Saved on this iPad. We’ll send it when the internet is back.";
@@ -2013,7 +2334,7 @@
      A tiny form (bug / idea / love it + a few words). Notes are saved on the iPad first, then sent
      to a relay (data.json -> feedback.url) that holds the real secret. Offline or failed sends stay
      in the queue and are retried; the relay ignores repeats by id. */
-  const APP_VERSION = "v19"; /* keep in step with the sw.js cache name */
+  const APP_VERSION = "v20"; /* keep in step with the sw.js cache name */
   const FB_QUEUE_KEY = "ragnar-quest-feedback-queue-v1";
   const FB_MAX_CHARS = 600;
   const FB_QUEUE_MAX = 20;
@@ -2130,7 +2451,7 @@
   /* Flat orbs: same recipe as the voyage planets (flat fill, lower-right shade, cream glyph). */
   function fbOrbSvg(kind, star) {
     const uid = "fb" + kind + (star ? "s" : "") + Math.random().toString(36).slice(2, 6);
-    const disc = { dish: "#3fd0c9", bug: "#ff7a59", idea: "#ffc14d", love: "#ff8fa3" }[kind];
+    const disc = { dish: "#3fd0c9", bug: "#ff7a59", idea: "#ffc14d", love: "#ff8fa3", far: "#ff7a59", blur: "#8f7bff", dark: "#5b6bd6", hand: "#ff8fa3", camera: "#ffc14d" }[kind];
     const cr = FB_CREAM;
     const glyph = {
       dish: `
@@ -2157,7 +2478,34 @@
         <rect x="31" y="55" width="12" height="5.5" rx="2.5" fill="#e9d6b4"/>
         <path d="M33 31 Q37 24 41 31" fill="none" stroke="#ffc14d" stroke-width="3" stroke-linecap="round"/>`,
       love: `
-        <path d="M37 55 C16 41 19 24 30 24 C34 24 36.5 26.5 37 29 C37.5 26.5 40 24 44 24 C55 24 58 41 37 55 Z" fill="${cr}"/>`
+        <path d="M37 55 C16 41 19 24 30 24 C34 24 36.5 26.5 37 29 C37.5 26.5 40 24 44 24 C55 24 58 41 37 55 Z" fill="${cr}"/>`,
+      far: `
+        <g stroke="${cr}" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <path d="M15 27 V17 H25 M49 17 H59 V27 M59 47 V57 H49 M25 57 H15 V47"/>
+        </g>
+        <rect x="29" y="29" width="16" height="16" rx="2.6" fill="${cr}"/>
+        <path d="M32.5 34.5 H41.5 M32.5 39.5 H41.5" stroke="#e9d6b4" stroke-width="2.2" stroke-linecap="round"/>`,
+      blur: `
+        <rect x="14" y="26" width="46" height="31" rx="7" fill="${cr}" opacity=".55"/>
+        <rect x="18" y="22" width="46" height="31" rx="7" fill="${cr}"/>
+        <circle cx="41" cy="37.5" r="9.5" fill="#8f7bff"/>
+        <circle cx="41" cy="37.5" r="5" fill="${cr}"/>
+        <rect x="25" y="17.5" width="12" height="6" rx="2.5" fill="${cr}"/>`,
+      dark: `
+        <path d="M44 14 A24 24 0 1 0 60 46 A19 19 0 0 1 44 14 Z" fill="${cr}"/>
+        <path d="M54 17 L55.6 21 L59.6 22.6 L55.6 24.2 L54 28.2 L52.4 24.2 L48.4 22.6 L52.4 21 Z" fill="#ffd166"/>`,
+      hand: `
+        <rect x="21" y="16" width="7" height="24" rx="3.5" fill="${cr}"/>
+        <rect x="30" y="12" width="7" height="28" rx="3.5" fill="${cr}"/>
+        <rect x="39" y="14" width="7" height="26" rx="3.5" fill="${cr}"/>
+        <rect x="48" y="20" width="7" height="22" rx="3.5" fill="${cr}"/>
+        <path d="M21 36 H55 V44 Q55 58 40 58 Q24 58 21 46 Z" fill="${cr}"/>`,
+      camera: `
+        <rect x="14" y="24" width="46" height="31" rx="7" fill="${cr}"/>
+        <rect x="26" y="17.5" width="14" height="7.5" rx="3" fill="${cr}"/>
+        <circle cx="37" cy="39.5" r="11" fill="#ffc14d"/>
+        <circle cx="37" cy="39.5" r="6.4" fill="${cr}"/>
+        <circle cx="53" cy="30.5" r="2.4" fill="#ffc14d"/>`
     }[kind];
     return `<svg viewBox="0 0 74 74" aria-hidden="true" focusable="false"><defs>
       <mask id="${uid}"><circle cx="37" cy="37" r="37" fill="#fff"/><circle cx="27" cy="29" r="37" fill="#000"/></mask></defs>
@@ -2334,6 +2682,9 @@
       $("pagePhoto").click();
     });
     $("confirmBtn").addEventListener("click", confirmPhoto);
+    $("qcRetake").addEventListener("click", qcRetake);
+    $("qcSkip").addEventListener("click", qcSendAnyway);
+    $("rsBtn").addEventListener("click", startResnap);
     $("celeDone").addEventListener("click", () => { $("celeOverlay").hidden = true; });
     $("grownupsBtn").addEventListener("click", openPinFlow);
     $("pinCancel").addEventListener("click", () => { $("pinOverlay").hidden = true; });
@@ -2466,6 +2817,9 @@
         undoCompletion,
         runMigrations,
         isCompleted: (date) => isCompleted(date || effectiveToday()),
+        analyzeFile: async (file) => analyzePhoto(await compressImage(file)),
+        qcThresholds: () => ({ ...QC }),
+        resnapStatus: async () => { const r = resnapRequest(); return r ? resnapStatus(r) : null; },
         stars: () => state.stars || 0,
         xp: () => state.xp || 0,
         streak: () => state.streak || 0,

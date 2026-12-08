@@ -39,6 +39,15 @@
   </header>
 
   <main>
+    <section class="card resnap-card" id="resnapCard" hidden aria-live="polite">
+      <span class="mc-orb rs-orb" data-art="camera" aria-hidden="true"></span>
+      <div class="rs-body">
+        <p class="kicker rs-kicker">Mission Control</p>
+        <h2 class="rs-title" id="rsTitle">Mission Control needs a clearer photo of your page</h2>
+        <p class="muted rs-text" id="rsText"></p>
+      </div>
+      <button type="button" class="btn primary rs-btn" id="rsBtn">📸 Retake</button>
+    </section>
     <p class="install-tip" id="installTip" hidden>
       Grown-ups: on this iPad, tap the Share button, then <strong>Add to Home Screen</strong> so Space Quest has its own icon.
     </p>
@@ -128,6 +137,23 @@
       <div class="row">
         <button type="button" class="btn ghost" id="retakeBtn">Try again</button>
         <button type="button" class="btn primary" id="confirmBtn">Looks good!</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="qcOverlay" hidden>
+    <div class="modal qc-modal" role="alertdialog" aria-modal="true" aria-labelledby="qcTitle" aria-describedby="qcTip">
+      <div class="qc-body">
+        <span class="qc-orb" id="qcOrb" aria-hidden="true"></span>
+        <p class="kicker">Photo check</p>
+        <h2 id="qcTitle">Too far away!</h2>
+        <p class="qc-tip" id="qcTip"></p>
+        <p class="qc-tip qc-extra" id="qcExtra" hidden></p>
+        <img id="qcImage" class="qc-image" alt="The photo you just took">
+      </div>
+      <div class="score-actions qc-actions">
+        <button type="button" class="btn primary block" id="qcRetake">📸 Retake</button>
+        <button type="button" class="qc-skip" id="qcSkip">Send anyway</button>
       </div>
     </div>
   </div>

@@ -990,16 +990,16 @@ body.shot-backfill .alerts-on { display: none !important; }
 }
 .mc-btn:active { transform: scale(0.985); }
 .mc-btn:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
-.mc-orb, .fb-orb, .fb-done-orb {
+.mc-orb, .fb-orb, .fb-done-orb, .qc-orb {
   position: relative; flex: 0 0 auto;
   width: 74px; height: 74px; display: block;
 }
-.mc-orb svg, .fb-orb svg, .fb-done-orb svg {
+.mc-orb svg, .fb-orb svg, .fb-done-orb svg, .qc-orb svg {
   width: 74px; height: 74px; display: block; overflow: visible;
   filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.25));
 }
 /* gold badge, same as a lit planet */
-.mc-orb::after, .fb-cat[aria-checked="true"] .fb-orb::after, .fb-done-orb::after {
+.mc-orb::after, .fb-cat[aria-checked="true"] .fb-orb::after, .fb-done-orb::after, .qc-orb::after {
   content: "★";
   position: absolute; right: -6px; top: -8px;
   color: var(--gold); font-size: 22px; line-height: 1;
@@ -1095,3 +1095,97 @@ body.fb-open { overflow: hidden; }
 
 .fb-actions .btn[hidden] { display: none; }
 #fbText { font-family: var(--font); }
+
+
+/* ===== Instant photo check + resnap request ===== */
+/* Compact resnap card = a standard .card (padding 26/28/28, --radius, --shadow, --card fill). One row on
+   iPad: [56px orb] [kicker / title / one reason line] [compact Retake button]. Phones (<=600px): the
+   button wraps under the text. The orb is the feedback-category orb size used on short screens (56px). */
+.resnap-card {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 20px;
+  align-items: center;
+  border-color: rgba(255, 209, 102, 0.55);
+}
+.resnap-card[hidden] { display: none; }
+.resnap-card .rs-orb { grid-column: 1; }
+.resnap-card .rs-body { grid-column: 2; min-width: 0; }
+.resnap-card .rs-btn { grid-column: 3; }
+.resnap-card .rs-orb, .resnap-card .rs-orb svg { width: 56px; height: 56px; }
+.resnap-card .rs-orb::after { font-size: 18px; right: -5px; top: -6px; }
+.resnap-card .kicker { color: var(--gold); margin-bottom: 2px; line-height: 1.2; }
+.resnap-card .rs-title { margin: 0; line-height: 1.15; }
+.resnap-card .rs-text { margin: 2px 0 0; line-height: 1.3; }
+.rs-btn {
+  margin: 0; white-space: nowrap;
+  min-height: 56px; padding: 10px 26px; font-size: 22px;
+  box-shadow: 0 6px 0 #c48a12, 0 10px 18px rgba(0,0,0,.25);
+}
+.rs-btn:active { box-shadow: 0 3px 0 #c48a12, 0 6px 12px rgba(0,0,0,.25); }
+.resnap-card[data-state="thanks"] { border-color: rgba(125, 255, 196, 0.55); }
+.resnap-card[data-state="thanks"] .kicker { color: var(--mint); }
+.resnap-card[data-state="sending"] .rs-orb svg,
+.resnap-card[data-state="waiting"] .rs-orb svg { filter: drop-shadow(0 8px 16px rgba(0,0,0,.25)) saturate(.85); }
+.resnap-card .rs-btn[hidden] { display: none; }
+
+@media (max-width: 600px) {
+  .resnap-card { grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 14px; }
+  .resnap-card .rs-btn { grid-column: 1 / -1; width: 100%; }
+}
+
+.snap-tip { margin: 10px 4px 0; text-align: center; font-size: 17px; line-height: 1.3; color: var(--ink-dim); }
+
+.qc-modal {
+  width: min(560px, 100%);
+  display: block;
+  background: linear-gradient(180deg, #2a2a78, #15183a);
+  border: 1px solid rgba(255, 122, 89, 0.45);
+  box-shadow: 0 0 80px rgba(255, 122, 89, 0.12), var(--shadow);
+  padding: 26px 20px 0;
+}
+.qc-body { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.qc-orb { margin: 0 0 14px; animation: pop 0.55s cubic-bezier(.2, 1.3, .3, 1); }
+.qc-modal .kicker { margin: 0 0 4px; }
+.qc-modal h2 { margin: 0 0 10px; font-size: 38px; line-height: 1.1; }
+.qc-tip { margin: 0 0 6px; font-size: 24px; line-height: 1.3; color: var(--ink); max-width: 26ch; }
+.qc-extra { font-size: 20px; color: var(--ink-dim); }
+.qc-extra[hidden] { display: none; }
+.qc-modal .qc-image {
+  width: auto; max-width: 100%; max-height: calc(var(--app-h) * 0.26); height: auto;
+  margin: 14px 0 6px; border-radius: 16px; background: #000; object-fit: contain;
+  border: 1px solid var(--stroke); opacity: .92;
+}
+.qc-actions { text-align: center; padding-bottom: 16px; }
+.qc-modal .qc-actions .btn.block { min-height: 60px; }
+.qc-skip {
+  appearance: none; background: none; border: 0; cursor: pointer;
+  margin: 10px auto 0; padding: 10px 18px; min-height: 44px;
+  font: inherit; font-size: 18px; color: var(--ink-dim);
+  text-decoration: underline; text-underline-offset: 4px;
+}
+.qc-skip:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 10px; }
+body.qc-open { overflow: hidden; }
+
+@media (max-height: 760px) {
+  .qc-modal { padding: 14px 16px 0; }
+  .qc-orb { margin-bottom: 8px; }
+  .qc-orb, .qc-orb svg { width: 60px; height: 60px; }
+  .qc-modal h2 { font-size: 30px; margin-bottom: 6px; }
+  .qc-tip { font-size: 20px; max-width: none; }
+  .qc-extra { font-size: 17px; }
+  .qc-modal .qc-image { max-height: calc(var(--app-h) * 0.22); margin: 8px 0 4px; }
+  .qc-actions { margin: 0 -16px; padding: 10px 16px 6px; }
+  .qc-modal .qc-actions .btn.block { min-height: 52px; font-size: 21px; }
+  .qc-skip { margin-top: 2px; min-height: 40px; padding: 6px 14px; font-size: 16px; }
+}
+@media (max-height: 520px) {
+  .qc-modal .qc-image { display: none; }
+}
+@media (max-width: 480px) {
+  .resnap-card { column-gap: 14px; align-items: flex-start; }
+  .resnap-card .rs-orb { grid-row: 1; }
+  .resnap-card .rs-btn { grid-column: 1 / -1; }
+  .qc-modal h2 { font-size: 30px; }
+  .qc-tip { font-size: 20px; }
+}
