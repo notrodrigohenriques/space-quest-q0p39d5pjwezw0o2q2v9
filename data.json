@@ -489,6 +489,13 @@
       "title": "Interview Quest: Meet Someone You Know",
       "prompt": "Write 8 or more sentences about a person you know. Pick someone in your family, a friend from school, or a teacher or coach, and ask them some questions.\n1. Write one question you asked and what they answered.\n2. Tell one thing they did and how it made you feel.\n3. Use because to explain why you picked this person.",
       "powerUp": "Leave an empty line under your title before you start writing, so the title doesn't run into your first sentence."
+    },
+    {
+      "date": "2026-12-09",
+      "status": "approved",
+      "title": "Diary Quest: A Day in Someone Else's Shoes",
+      "prompt": "Write 8 or more sentences as a diary page from a character's point of view. Pick a dragon guarding its cave, an astronaut far from Earth, or a monkey on a wild adventure, and write about one day in their life.\n1. Start with \"Dear Diary,\" and say what day it is for your character.\n2. Tell how your character felt that day. Use because to explain why.\n3. End with something surprising, or end with \"More tomorrow\u2026\"",
+      "powerUp": "When you finish, read your page out loud. Put a period only where your voice stops, at the end of the sentence."
     }
   ],
   "scorecards": {
