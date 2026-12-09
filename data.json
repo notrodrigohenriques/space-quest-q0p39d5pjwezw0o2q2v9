@@ -611,13 +611,23 @@
         "spelling-and-punctuation": 8
       },
       "note": "You asked Santa for a trampoline that bounces from Spring to Fall and magnet fishing gear to find stuff in lakes without swimming \u2014 great ideas! All three power-ups are done: commas after \"Dear Santa,\" and \"Love,\" plus a capital R on Ragnar. Next time, tell Santa why one wish matters to you."
+    },
+    "2026-12-08": {
+      "title": "Interview Quest: Meet Someone You Know",
+      "scores": {
+        "handwriting": 7,
+        "details": 7,
+        "sentence-variety": 9,
+        "spelling-and-punctuation": 8
+      },
+      "note": "You told us what Grandma loves \u2014 ice cream and crochet \u2014 and what Grandpa loves: fishing, hockey and riding a bike! \"She is very happy to see me\" shows how it felt. Next time, tell why you picked them, using because."
     }
   },
   "progress": {
-    "xp": 120,
-    "stars": 36,
-    "streak": 12,
-    "lastCompletedDate": "2026-12-07",
+    "xp": 130,
+    "stars": 39,
+    "streak": 13,
+    "lastCompletedDate": "2026-12-08",
     "completed": {
       "2026-11-26": {
         "stars": 3,
@@ -675,6 +685,11 @@
         "source": "photo"
       },
       "2026-12-07": {
+        "stars": 3,
+        "xp": 10,
+        "source": "photo"
+      },
+      "2026-12-08": {
         "stars": 3,
         "xp": 10,
         "source": "photo"
