@@ -1115,6 +1115,19 @@ body.fb-open { overflow: hidden; }
 .fb-modal.fb-kb #fbText { min-height: 0; height: 76px; }
 .fb-modal.fb-kb .fb-hint { margin: 4px 2px 4px; min-height: 0; }
 .fb-modal.fb-kb .fb-actions { padding-top: 8px; padding-bottom: 10px; }
+/* v4: very short visible area (landscape iPad with the keyboard up, class .fb-kbt set by app.js):
+   the three tiles become slim side-by-side rows so title, tiles, text box, Close and Send all fit above the keyboard. */
+.fb-modal.fb-kbt { padding-top: 10px; }
+.fb-modal.fb-kbt h2 { font-size: 20px; margin-bottom: 4px; }
+.fb-modal.fb-kbt .fb-cats { margin-bottom: 6px; gap: 6px; }
+.fb-modal.fb-kbt .fb-cat { flex-direction: row; justify-content: center; gap: 8px; padding: 5px 6px; border-radius: 16px; }
+.fb-modal.fb-kbt .fb-cat .fb-orb, .fb-modal.fb-kbt .fb-cat .fb-orb svg { width: 34px; height: 34px; flex: 0 0 auto; }
+.fb-modal.fb-kbt .fb-cat-name { font-size: 15px; text-align: left; }
+.fb-modal.fb-kbt .fb-cat[aria-checked="true"] .fb-orb { outline-width: 2px; outline-offset: 2px; }
+.fb-modal.fb-kbt .fb-label { margin-bottom: 4px; font-size: 14px; }
+.fb-modal.fb-kbt #fbText { height: 64px; padding: 8px 12px; }
+.fb-modal.fb-kbt.fb-cats-collapsed #fbText { height: auto; }
+.fb-modal.fb-kbt .fb-actions { padding-top: 6px; padding-bottom: 8px; }
 @media (max-width: 480px) {
   .mc-btn { padding: 16px 16px; gap: 14px; }
   .mc-title { font-size: 22px; }

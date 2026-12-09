@@ -2357,7 +2357,7 @@
      A tiny form (bug / idea / love it + a few words). Notes are saved on the iPad first, then sent
      to a relay (data.json -> feedback.url) that holds the real secret. Offline or failed sends stay
      in the queue and are retried; the relay ignores repeats by id. */
-  const APP_VERSION = "v23"; /* keep in step with the sw.js cache name */
+  const APP_VERSION = "v24"; /* keep in step with the sw.js cache name */
   const FB_QUEUE_KEY = "ragnar-quest-feedback-queue-v1";
   const FB_MAX_CHARS = 600;
   const FB_QUEUE_MAX = 20;
@@ -2590,26 +2590,92 @@
     h.classList.toggle("ok", Boolean(ok));
   }
 
-  /* Keep the popup above the iPad keyboard: follow the visual viewport while it is open. */
+  /* Keep the whole popup above the iPad keyboard (v4).
+     iPadOS does not always shrink the visual viewport the way desktop tests do, and on newer iPadOS the page can be
+     panned (visualViewport.offsetTop > 0) while position:fixed boxes stay glued to the visible area. Adding offsetTop to a
+     fixed box then pushed the popup DOWN behind the keyboard (only the header showed). So:
+       1. the popup never relies on a pan: when the text box gets focus we shrink it to the area above the keyboard
+          straight away (real keyboard height if known, else the height we saw last time, else a safe guess), before
+          iPadOS has to scroll anything to reveal the text box;
+       2. if the page is panned anyway, the popup is placed as position:absolute at visualViewport.pageTop, which is
+          the visible area in document coordinates and does not depend on how fixed boxes are anchored;
+       3. when the keyboard goes away everything inline is cleared and the plain CSS (fixed, full screen) is back. */
+  let fbKbEst = false;       /* text box focused: assume a keyboard even if the viewport has not shrunk (yet) */
+  let fbKbSeenReal = false;  /* the viewport really shrank during this focus */
+  let fbFocusAt = 0;
+  let fbFitRaf = 0;
+  let fbFitKey = "";
+  const FB_KB_KEY = "ragnar-quest-kbd-v1";
+
+  function fbKbGuess(full, wide) {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(FB_KB_KEY) || "null"); } catch (err) { saved = null; }
+    const r = saved && saved[wide ? "l" : "p"];
+    if (typeof r === "number" && r > 0.2 && r < 0.7) return Math.round(r * full) + 8;
+    return Math.round(full * (wide ? 0.56 : 0.36));
+  }
+
+  function fbKbRemember(kb, full, wide) {
+    try {
+      const saved = JSON.parse(localStorage.getItem(FB_KB_KEY) || "{}") || {};
+      saved[wide ? "l" : "p"] = +(kb / full).toFixed(3);
+      localStorage.setItem(FB_KB_KEY, JSON.stringify(saved));
+    } catch (err) { /* private mode: fine */ }
+  }
+
   function fbFitViewport() {
     const ov = $("fbOverlay");
     const vv = window.visualViewport;
-    if (!ov || ov.hidden || !vv) return;
-    ov.style.top = Math.round(vv.offsetTop) + "px";
-    ov.style.bottom = "auto";
-    ov.style.height = Math.round(vv.height) + "px";
-    document.documentElement.style.setProperty("--app-h", Math.round(vv.height) + "px");
-    const modal = ov.querySelector(".fb-modal");
+    if (!ov || ov.hidden) return;
     const full = window.innerHeight || document.documentElement.clientHeight;
-    const kbdOpen = full - vv.height > 120; /* software keyboard is up */
-    const kb = kbdOpen && vv.height < 600;  /* ...on a short visible area: compact sizes (landscape iPad, phone) */
+    const wide = (window.innerWidth || 0) > full;
+    const ta = $("fbText");
+    const typing = document.activeElement === ta && !$("fbFormView").hidden;
+    const shrink = vv ? full - vv.height : 0;
+    let kb = 0;
+    if (shrink > 120) {
+      kb = shrink;
+      if (typing) { fbKbSeenReal = true; fbKbRemember(shrink, full, wide); }
+    } else if (typing && fbKbEst) {
+      const settled = Date.now() - fbFocusAt > 900;
+      if (fbKbSeenReal && shrink < 50) { fbKbEst = false; fbKbSeenReal = false; }   /* keyboard dismissed while focused */
+      else if (settled && shrink > 20) kb = shrink;                                   /* only a small bar (hardware keyboard) */
+      else kb = fbKbGuess(full, wide);                                                /* keyboard coming up / not reported */
+    }
+    const visH = Math.max(160, full - kb);
+    const panned = !!vv && vv.offsetTop > 0.5 && (kb > 0 || vv.height < full - 2);
+    const fit = kb > 0 || (!!vv && vv.height < full - 2);
+    const appliedH = Math.round(kb > 0 ? visH : (vv && vv.height < full - 2 ? vv.height : full));
+    const key = [fit ? 1 : 0, appliedH, panned ? Math.round(vv.pageTop) : "f"].join("|");
+    if (key !== fbFitKey) {
+      fbFitKey = key;
+      if (fit) {
+        /* keyboard up: fit to the visible area; a pan is followed in document coordinates */
+        ov.style.position = panned ? "absolute" : "";
+        ov.style.top = (panned ? Math.round(vv.pageTop) : 0) + "px";
+        ov.style.bottom = "auto";
+        ov.style.height = appliedH + "px";
+      } else {
+        ov.style.position = ""; ov.style.top = ""; ov.style.bottom = ""; ov.style.height = "";
+      }
+      document.documentElement.style.setProperty("--app-h", appliedH + "px");
+    }
+    const modal = ov.querySelector(".fb-modal");
+    const kbdOpen = kb > 120;
+    const compact = kbdOpen && visH < 600;
     if (modal) {
-      modal.classList.toggle("fb-kb", kb);
+      modal.classList.toggle("fb-kb", compact);
       modal.classList.toggle("fb-kbd", kbdOpen);
+      modal.classList.toggle("fb-kbt", kbdOpen && visH < 420);
     }
     if (!kbdOpen) fbCatsExpanded = false;
     fbSyncCats();
-    if (kb && document.activeElement === $("fbText")) fbRevealText();
+    if (kbdOpen && typing) fbRevealText();
+  }
+
+  function fbFitSoon() {
+    if (fbFitRaf) return;
+    fbFitRaf = requestAnimationFrame(() => { fbFitRaf = 0; fbFitViewport(); });
   }
 
   /* Scroll the message box into the visible part of the form (above the Close/Send footer). */
@@ -2628,10 +2694,11 @@
   function fbUnfitViewport() {
     const ov = $("fbOverlay");
     if (ov) {
-      ov.style.top = ""; ov.style.bottom = ""; ov.style.height = "";
+      ov.style.position = ""; ov.style.top = ""; ov.style.bottom = ""; ov.style.height = "";
       const modal = ov.querySelector(".fb-modal");
-      if (modal) { modal.classList.remove("fb-kb"); modal.classList.remove("fb-kbd"); modal.classList.remove("fb-cats-collapsed"); }
+      if (modal) { modal.classList.remove("fb-kb"); modal.classList.remove("fb-kbd"); modal.classList.remove("fb-kbt"); modal.classList.remove("fb-cats-collapsed"); }
     }
+    fbKbEst = false; fbKbSeenReal = false; fbFitKey = "";
     fbCatsExpanded = false;
     fbSyncCats();
     syncAppHeight();
@@ -2753,10 +2820,33 @@
     });
     $("fbText").addEventListener("input", () => fbHint(""));
     $("fbText").addEventListener("focus", () => {
+      /* Fit to the area above the keyboard NOW, before iPadOS slides the keyboard up and tries to pan the page. */
+      fbKbEst = true; fbKbSeenReal = false; fbFocusAt = Date.now();
+      fbFitViewport();
       fbRevealText();
-      setTimeout(fbRevealText, 350); /* after the keyboard finishes sliding up */
+      [120, 400, 950, 1600].forEach((ms) => setTimeout(() => { if (document.activeElement === $("fbText")) { fbFitViewport(); fbRevealText(); } }, ms));
+    });
+    $("fbText").addEventListener("blur", () => {
+      setTimeout(() => {
+        if (document.activeElement === $("fbText")) return;
+        fbKbEst = false; fbKbSeenReal = false;
+        fbFitViewport();
+        setTimeout(fbFitViewport, 450); /* after the keyboard has slid away */
+      }, 120);
     });
     const ov = $("fbOverlay");
+    /* v4: tapping the text box re-fits the popup straight away (see fbFitViewport), so the popup can move a little between the
+       finger going down and the click arriving. For a moment after the text box gets focus, a click is only honoured on the
+       thing the finger actually went down on; otherwise a tap on the text box could land on the dim backdrop (closing the form)
+       or on Send/Close. */
+    let fbDownTarget = null;
+    ov.addEventListener("pointerdown", (ev) => { fbDownTarget = ev.target; }, true);
+    ov.addEventListener("click", (ev) => {
+      if (fbDownTarget && Date.now() - fbFocusAt < 900) {
+        const norm = (n) => (n && n.closest && n.closest("button, textarea, input, a")) || n;
+        if (norm(fbDownTarget) !== norm(ev.target)) { ev.stopImmediatePropagation(); ev.preventDefault(); }
+      }
+    }, true);
     ov.addEventListener("click", (ev) => {
       if (ev.target !== ov) return;
       const typing = !$("fbFormView").hidden && $("fbText").value.trim();
@@ -2767,8 +2857,9 @@
     });
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", fbFitViewport);
-      window.visualViewport.addEventListener("scroll", fbFitViewport);
+      window.visualViewport.addEventListener("scroll", fbFitSoon);
     }
+    window.addEventListener("scroll", () => { if (!$("fbOverlay").hidden) fbFitSoon(); }, { passive: true });
     window.addEventListener("online", () => { fbFails = 0; fbFlush(); });
     document.addEventListener("visibilitychange", () => { if (!document.hidden && fbLoad().length) fbFlush(); });
     if (fbLoad().length) fbFlush();
