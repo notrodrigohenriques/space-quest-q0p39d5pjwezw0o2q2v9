@@ -635,7 +635,25 @@
         "handwriting": 8,
         "details": 7,
         "sentence-variety": 6,
-        "spelling-and-punctuation": 6
+        "spelling-and-punctuation": 6,
+        "quest": {
+          "hit": 2,
+          "of": 3,
+          "asks": [
+            {
+              "text": "Start like a diary: \u201cDear Diary,\u201d and say what day it is",
+              "hit": false
+            },
+            {
+              "text": "Tell how your character felt",
+              "hit": true
+            },
+            {
+              "text": "End with a surprise or \u201cMore tomorrow\u2026\u201d",
+              "hit": true
+            }
+          ]
+        }
       },
       "note": "Your monkey has a whole day \u2014 it wakes up in a tree, finds bananas, goes to steal from humans, and does the process again! No extra periods in the middle of sentences this time. Next time, check the spot after \"again\" when you read it aloud."
     }

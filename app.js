@@ -403,7 +403,7 @@
     const lv = currentLevel();
     $("hud").innerHTML = `
       <div class="chip" title="Level"><strong>Lv ${lv.level}</strong> ${escapeHtml(lv.name)}</div>
-      <div class="chip">⭐ <strong>${state.stars || 0}</strong></div>
+      <div class="chip">⭐ <strong>${(state.stars || 0) + bonusStarTotal()}</strong></div>
       <div class="chip">🔥 <strong>${state.streak || 0}</strong> day streak</div>
     `;
   }
@@ -897,6 +897,48 @@
   window.addEventListener("resize", syncAppHeight);
   window.addEventListener("orientationchange", () => { syncAppHeight(); setTimeout(syncAppHeight, 300); });
 
+
+  /* Quest mark (bonus only). scores.quest = { hit, of, asks: [{ text, hit }] }.
+     It is never one of the four scored areas (scoreAreas() only lists numbers) and never lowers a score. */
+  function questOf(card) {
+    const q = card && card.scores && card.scores.quest;
+    if (!q || typeof q !== "object") return null;
+    const asks = Array.isArray(q.asks)
+      ? q.asks.filter((a) => a && typeof a.text === "string" && a.text).map((a) => ({ text: a.text, hit: a.hit === true }))
+      : [];
+    const of = asks.length || (Number.isFinite(q.of) ? Math.max(0, Math.round(q.of)) : 0);
+    if (!of) return null;
+    const hit = asks.length ? asks.filter((a) => a.hit).length : Math.max(0, Math.min(of, Math.round(Number(q.hit) || 0)));
+    return { asks, of, hit, all: hit === of };
+  }
+
+  /* +1 bonus star when every ask is hit. Worked out from the scorecards each time, never stored,
+     so it cannot be counted twice and the server star total is never touched. */
+  function bonusStarFor(date) {
+    const q = questOf(scorecardFor(date));
+    return q && q.all && isCompleted(date) ? 1 : 0;
+  }
+  function bonusStarTotal() {
+    return Object.keys((data && data.scorecards) || {}).reduce((n, date) => n + bonusStarFor(date), 0);
+  }
+
+  function renderQuestMark(card, date) {
+    const box = $("scoreQuest");
+    if (!box) return;
+    const q = questOf(card);
+    if (!q) { box.hidden = true; box.innerHTML = ""; return; }
+    const bonus = bonusStarFor(date);
+    const rows = q.asks.map((a) => `<li class="quest-ask ${a.hit ? "hit" : "open"}">
+        <span class="quest-mark" aria-hidden="true">${a.hit ? "✓" : ""}</span>
+        <span class="quest-text">${escapeHtml(a.text)}<span class="sr-only"> — ${a.hit ? "you did it" : "try it next time"}</span></span>
+      </li>`).join("");
+    box.innerHTML = `<div class="quest-head">
+        <p class="quest-title">Quest <strong>${q.hit}</strong> of ${q.of}</p>
+        ${bonus ? '<span class="quest-bonus">★ +1 bonus star</span>' : ""}
+      </div>${rows ? `<ul class="quest-asks">${rows}</ul>` : ""}`;
+    box.hidden = false;
+  }
+
   function openScoreCard(date) {
     const overlay = $("scoreOverlay");
     if (!overlay || !isCompleted(date)) return;
@@ -939,6 +981,7 @@
       $("scoreNote").hidden = !note;
       $("scoreNote").textContent = note;
     }
+    renderQuestMark(card, date);
     const active = document.activeElement;
     if (active && active.closest && active.closest(".planet-btn")) {
       scoreReturnFocus = active;
