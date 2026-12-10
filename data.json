@@ -628,13 +628,23 @@
         "spelling-and-punctuation": 8
       },
       "note": "You told us what Grandma loves \u2014 ice cream and crochet \u2014 and what Grandpa loves: fishing, hockey and riding a bike! \"She is very happy to see me\" shows how it felt. Next time, tell why you picked them, using because."
+    },
+    "2026-12-09": {
+      "title": "Diary Quest: A Day in Someone Else's Shoes",
+      "scores": {
+        "handwriting": 8,
+        "details": 4,
+        "sentence-variety": 6,
+        "spelling-and-punctuation": 6
+      },
+      "note": "Your monkey has a whole day \u2014 it wakes up in a tree, finds bananas, goes to steal from humans, and does the process again! No extra periods in the middle of sentences this time. Next time, check the spot after \"again\" when you read it aloud."
     }
   },
   "progress": {
-    "xp": 130,
-    "stars": 39,
-    "streak": 13,
-    "lastCompletedDate": "2026-12-08",
+    "xp": 140,
+    "stars": 42,
+    "streak": 14,
+    "lastCompletedDate": "2026-12-09",
     "completed": {
       "2026-11-26": {
         "stars": 3,
@@ -697,6 +707,11 @@
         "source": "photo"
       },
       "2026-12-08": {
+        "stars": 3,
+        "xp": 10,
+        "source": "photo"
+      },
+      "2026-12-09": {
         "stars": 3,
         "xp": 10,
         "source": "photo"
