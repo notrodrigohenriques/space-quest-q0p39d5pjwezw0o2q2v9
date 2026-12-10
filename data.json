@@ -663,13 +663,41 @@
         }
       },
       "note": "Your monkey has a whole day \u2014 it wakes up in a tree, finds bananas, goes to steal from humans, and does the process again! No extra periods in the middle of sentences this time. Next time, check the spot after \"again\" when you read it aloud."
+    },
+    "2026-12-10": {
+      "title": "Story Quest: The Day Something Unexpected Happened",
+      "scores": {
+        "handwriting": 7,
+        "details": 8,
+        "sentence-variety": 8,
+        "spelling-and-punctuation": 10,
+        "quest": {
+          "hit": 1,
+          "of": 3,
+          "asks": [
+            {
+              "text": "Start with a sound or an action",
+              "hit": false
+            },
+            {
+              "text": "Start sentences in new ways (not \u201cIt\u201d or \u201cI\u201d)",
+              "hit": true
+            },
+            {
+              "text": "Write one super-short sentence and one long sentence",
+              "hit": false
+            }
+          ]
+        }
+      },
+      "note": "You wrote a day when something unexpected happened \u2014 your family was eating, suddenly the ground shook, and a meteor struck on Earth! Every sentence starts a different way. Next time, try a super-short sound like \u201cBOOM!\u201d when the ground shakes."
     }
   },
   "progress": {
-    "xp": 140,
-    "stars": 42,
-    "streak": 14,
-    "lastCompletedDate": "2026-12-09",
+    "xp": 150,
+    "stars": 45,
+    "streak": 15,
+    "lastCompletedDate": "2026-12-10",
     "completed": {
       "2026-11-26": {
         "stars": 3,
@@ -737,6 +765,11 @@
         "source": "photo"
       },
       "2026-12-09": {
+        "stars": 3,
+        "xp": 10,
+        "source": "photo"
+      },
+      "2026-12-10": {
         "stars": 3,
         "xp": 10,
         "source": "photo"
