@@ -741,6 +741,16 @@
       },
       "note": "You wrote a day when something unexpected happened \u2014 your family was eating, suddenly the ground shook, and a meteor struck on Earth! Every sentence starts a different way. Next time, try a super-short sound like \u201cBOOM!\u201d when the ground shakes."
     },
+    "2026-12-11": {
+      "title": "ROBLOX",
+      "scores": {
+        "handwriting": 8,
+        "details": 10,
+        "sentence-variety": 10,
+        "spelling-and-punctuation": 10
+      },
+      "note": "Your Roblox ratings are great, like \u201c9 out of 10 terribleness,\u201d and you gave a reason for each one! Next time, tell a reader what the age group update and tix were."
+    },
     "2026-12-12": {
       "title": "Weather",
       "scores": {
@@ -752,14 +762,14 @@
       "note": "You wrote a whole weather lesson, and your solar eclipse ending is great: a solar eclipse is just the moon blocking the sun! Next time, start the weather sentences in different ways."
     },
     "2026-12-13": {
-      "title": "ROBLOX and On The Altar",
+      "title": "On The Altar",
       "scores": {
         "handwriting": 8,
-        "details": 10,
+        "details": 9,
         "sentence-variety": 10,
-        "spelling-and-punctuation": 10
+        "spelling-and-punctuation": 7
       },
-      "note": "You wrote two pages this day: Roblox ratings like \u201c9 out of 10 terribleness,\u201d and a step-by-step trip to the altar that ends with \u201cGo forth!\u201d Next time, tell a reader what the age group update and tix were."
+      "note": "You walked us through the altar step by step, and Father\u2019s \u201cGo forth, the mass has ended\u201d is a great ending! Next time, add one feeling, like how the church sounds when it goes quiet."
     },
     "2026-12-14": {
       "title": "Disarters",
@@ -773,9 +783,9 @@
     }
   },
   "progress": {
-    "xp": 180,
-    "stars": 54,
-    "streak": 18,
+    "xp": 190,
+    "stars": 57,
+    "streak": 19,
     "lastCompletedDate": "2026-12-14",
     "completed": {
       "2026-11-26": {
@@ -852,6 +862,11 @@
         "stars": 3,
         "xp": 10,
         "source": "photo"
+      },
+      "2026-12-11": {
+        "stars": 3,
+        "xp": 10,
+        "source": "parent"
       },
       "2026-12-12": {
         "stars": 3,
