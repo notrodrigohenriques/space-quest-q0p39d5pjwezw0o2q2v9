@@ -780,13 +780,41 @@
         "spelling-and-punctuation": 9
       },
       "note": "You explained four disasters and your day-to-year math is right, and the earthquake sentence builds from trees to cars to skyscrapers! Next time, start each disaster sentence in a different way."
+    },
+    "2026-12-15": {
+      "title": "Opinion Quest: My Christmas Hope",
+      "scores": {
+        "handwriting": 7,
+        "details": 8,
+        "sentence-variety": 10,
+        "spelling-and-punctuation": 9,
+        "quest": {
+          "hit": 3,
+          "of": 3,
+          "asks": [
+            {
+              "text": "Start with your hope (not \u201cI\u201d or \u201cThis is\u201d)",
+              "hit": true
+            },
+            {
+              "text": "Give a reason with \u201cbecause\u201d or \u201cso\u201d",
+              "hit": true
+            },
+            {
+              "text": "End with a sentence that wraps up your hope",
+              "hit": true
+            }
+          ]
+        }
+      },
+      "note": "You shared two big hopes \u2014 butter squishies and an easier life for Mom \u2014 and you told why with \u201cbecause\u201d and \u201cThat's why\u201d! That is a kind, caring wish. Next time, if a word won't fit at the edge, start it on the next line."
     }
   },
   "progress": {
-    "xp": 190,
-    "stars": 57,
-    "streak": 19,
-    "lastCompletedDate": "2026-12-14",
+    "xp": 200,
+    "stars": 60,
+    "streak": 20,
+    "lastCompletedDate": "2026-12-15",
     "completed": {
       "2026-11-26": {
         "stars": 3,
@@ -882,6 +910,11 @@
         "stars": 3,
         "xp": 10,
         "source": "parent"
+      },
+      "2026-12-15": {
+        "stars": 3,
+        "xp": 10,
+        "source": "photo"
       }
     }
   },
