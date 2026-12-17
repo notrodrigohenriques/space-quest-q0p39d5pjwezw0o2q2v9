@@ -808,13 +808,41 @@
         }
       },
       "note": "You shared two big hopes \u2014 butter squishies and an easier life for Mom \u2014 and you told why with \u201cbecause\u201d and \u201cThat's why\u201d! That is a kind, caring wish. Next time, if a word won't fit at the edge, start it on the next line."
+    },
+    "2026-12-16": {
+      "title": "Free Choice: A Page With an Ending",
+      "scores": {
+        "handwriting": 7,
+        "details": 10,
+        "sentence-variety": 9,
+        "spelling-and-punctuation": 9,
+        "quest": {
+          "hit": 3,
+          "of": 3,
+          "asks": [
+            {
+              "text": "Open with a sound, an action or a place",
+              "hit": true
+            },
+            {
+              "text": "Tell it in order: start, what happens, ending",
+              "hit": true
+            },
+            {
+              "text": "Make your last sentence a real ending",
+              "hit": true
+            }
+          ]
+        }
+      },
+      "note": "What a mining adventure! You found an emerald, a huge crystal, something glowing green and a blue diamond, and ended with \u201cI was a 100 millionaire! The Rich End\u201d! Next time, press a little harder with your pencil and leave a finger space after each period."
     }
   },
   "progress": {
-    "xp": 200,
-    "stars": 60,
-    "streak": 20,
-    "lastCompletedDate": "2026-12-15",
+    "xp": 210,
+    "stars": 63,
+    "streak": 21,
+    "lastCompletedDate": "2026-12-16",
     "completed": {
       "2026-11-26": {
         "stars": 3,
@@ -912,6 +940,11 @@
         "source": "parent"
       },
       "2026-12-15": {
+        "stars": 3,
+        "xp": 10,
+        "source": "photo"
+      },
+      "2026-12-16": {
         "stars": 3,
         "xp": 10,
         "source": "photo"
