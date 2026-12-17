@@ -330,6 +330,7 @@
     if (!remaining.length) badges.delete("page-snapper");
     if (state.streak < 3) badges.delete("streak-3");
     if (state.streak < 7) badges.delete("streak-7");
+    if (state.streak < 30) badges.delete("streak-30");
     state.awardedBadges = Array.from(badges);
     return true;
   }
@@ -393,6 +394,7 @@
     const streak = computeStreak(state.completed, effectiveToday());
     if (streak >= 3) badges.add("streak-3");
     if (streak >= 7) badges.add("streak-7");
+    if (streak >= 30) badges.add("streak-30");
     state.awardedBadges = Array.from(badges);
     state.streak = streak;
   }

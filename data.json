@@ -105,12 +105,46 @@
       "name": "Week of Stars",
       "hint": "Write seven days in a row",
       "emoji": "\ud83c\udf1f"
+    },
+    {
+      "id": "period-pro",
+      "name": "Period Pro",
+      "hint": "End every sentence with . ! or ?",
+      "emoji": "\u2705"
+    },
+    {
+      "id": "long-hauler",
+      "name": "Long Hauler",
+      "hint": "Write 8 or more sentences on one page",
+      "emoji": "\ud83d\ude9a"
+    },
+    {
+      "id": "in-character",
+      "name": "In Character",
+      "hint": "Write as a character, like a diary page",
+      "emoji": "\ud83c\udfad"
+    },
+    {
+      "id": "talk-it-out",
+      "name": "Talk It Out",
+      "hint": "Let someone talk, with speech marks",
+      "emoji": "\ud83d\udcac"
+    },
+    {
+      "id": "streak-30",
+      "name": "Month of Stars",
+      "hint": "Write thirty days in a row",
+      "emoji": "\ud83c\udf19"
     }
   ],
   "awardedBadges": [
     "page-snapper",
     "streak-3",
-    "streak-7"
+    "streak-7",
+    "letter-writer",
+    "story-builder",
+    "detail-detective",
+    "line-walker"
   ],
   "planets": [
     {
