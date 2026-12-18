@@ -870,13 +870,41 @@
         }
       },
       "note": "What a mining adventure! You found an emerald, a huge crystal, something glowing green and a blue diamond, and ended with \u201cI was a 100 millionaire! The Rich End\u201d! Next time, press a little harder with your pencil and leave a finger space after each period."
+    },
+    "2026-12-17": {
+      "title": "Story Quest: What the Character Wants",
+      "scores": {
+        "handwriting": 7,
+        "details": 10,
+        "sentence-variety": 9,
+        "spelling-and-punctuation": 8,
+        "quest": {
+          "hit": 3,
+          "of": 3,
+          "asks": [
+            {
+              "text": "Say what the character wants",
+              "hit": true
+            },
+            {
+              "text": "Show one step the character takes to get it",
+              "hit": true
+            },
+            {
+              "text": "Write one super-short sentence and one long sentence",
+              "hit": true
+            }
+          ]
+        }
+      },
+      "note": "What a Christmas story! The metal grebes gathered on top of mount Titano, Katie planted the colorful metal tree, and it ended with \u201cBoom. They were ready.\u201d and \u201cChapter 2 is tomornow.\u201d Next time, put a period at the end of every sentence, even the first lines."
     }
   },
   "progress": {
-    "xp": 210,
-    "stars": 63,
-    "streak": 21,
-    "lastCompletedDate": "2026-12-16",
+    "xp": 220,
+    "stars": 66,
+    "streak": 22,
+    "lastCompletedDate": "2026-12-17",
     "completed": {
       "2026-11-26": {
         "stars": 3,
@@ -979,6 +1007,11 @@
         "source": "photo"
       },
       "2026-12-16": {
+        "stars": 3,
+        "xp": 10,
+        "source": "photo"
+      },
+      "2026-12-17": {
         "stars": 3,
         "xp": 10,
         "source": "photo"
