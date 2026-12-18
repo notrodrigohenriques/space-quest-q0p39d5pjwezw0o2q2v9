@@ -564,16 +564,18 @@
     {
       "date": "2026-12-18",
       "status": "approved",
-      "title": "One Christmas Moment",
-      "prompt": "Write about one Christmas tradition, or one thing you're looking forward to.\n1. Say who was there or where it happened.\n2. Use \"then\" or \"after that\" to link two parts.\n3. Close the moment with a last sentence.",
-      "powerUp": "Read your page out loud and check that every sentence has an end mark."
+      "title": "How-To Quest: Epic Survival Guide",
+      "prompt": "Write 8 or more sentences that teach someone how to do something epic. Pick one: how to train a baby dragon, how to beat a super-hard Roblox obby, or how to survive your first night on a strange new planet.\n1. If a word is already on your page twice, pick a different word the next time.\n2. Show how your learner feels at one tricky step, through what they do or say.\n3. If you list things, stop at three, then start a new sentence.",
+      "powerUp": "Words like don't, can't and I'm need an apostrophe where letters are missing. Find yours before you snap your page.",
+      "powerUpName": "Apostrophe Check"
     },
     {
       "date": "2026-12-19",
       "status": "approved",
-      "title": "Story Quest: Leave a Hook",
-      "prompt": "Write the next planets chapter, or a Christmas adventure.\n1. Start in the middle of the action.\n2. Tell 3 or more events in order.\n3. End with a hook that makes us want the next page.",
-      "powerUp": "Check the spaces between your words."
+      "title": "Story Quest: The Dragon Egg Heist",
+      "prompt": "Write 8 or more sentences telling an action-packed story. Pick one: a dragon wakes up and its treasure is gone, a Roblox player falls through a secret portal, or an astronaut finds a glowing egg cracking open on an icy planet.\n1. Start in the middle of the action, with a sound or a sudden move.\n2. Let your character say something out loud, using quotation marks.\n3. End with a surprise or a hook that makes us want the next page.",
+      "powerUp": "Keep your letters the same size, and make them sit right on the line.",
+      "powerUpName": "Steady Letters"
     },
     {
       "date": "2026-12-20",
