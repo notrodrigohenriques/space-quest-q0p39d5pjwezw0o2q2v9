@@ -902,13 +902,41 @@
         }
       },
       "note": "What a Christmas story! The metal grebes gathered on top of mount Titano, Katie planted the colorful metal tree, and it ended with “Boom. They were ready.” and “Chapter 2 is tomornow.” Next time, put a period at the end of every sentence, even the first lines."
+    },
+    "2026-12-18": {
+      "title": "How-To Quest: Epic Survival Guide",
+      "scores": {
+        "handwriting": 7,
+        "details": 10,
+        "sentence-variety": 10,
+        "spelling-and-punctuation": 9,
+        "quest": {
+          "hit": 2,
+          "of": 3,
+          "asks": [
+            {
+              "text": "Use a different word once a word is already on your page twice",
+              "hit": true
+            },
+            {
+              "text": "Show how your learner feels at one tricky step",
+              "hit": false
+            },
+            {
+              "text": "If you list things, stop at three, then start a new sentence",
+              "hit": true
+            }
+          ]
+        }
+      },
+      "note": "What an epic obby guide! You took us around the wall 5 times, found a checkpoint by looking under us, jumped over the glowing killbricks and climbed stairs that fade away, then finished with “You are on your own now. Bye!” Next time, at one tricky step, show how the player feels, like being nervous or excited."
     }
   },
   "progress": {
-    "xp": 220,
-    "stars": 66,
-    "streak": 22,
-    "lastCompletedDate": "2026-12-17",
+    "xp": 230,
+    "stars": 69,
+    "streak": 23,
+    "lastCompletedDate": "2026-12-18",
     "completed": {
       "2026-11-26": {
         "stars": 3,
@@ -1016,6 +1044,11 @@
         "source": "photo"
       },
       "2026-12-17": {
+        "stars": 3,
+        "xp": 10,
+        "source": "photo"
+      },
+      "2026-12-18": {
         "stars": 3,
         "xp": 10,
         "source": "photo"
