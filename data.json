@@ -581,9 +581,10 @@
     {
       "date": "2026-12-20",
       "status": "approved",
-      "title": "Letter Quest: Christmas Letter to Grandma",
-      "prompt": "Write a Christmas letter to Grandma.\n1. Start with \"Dear Grandma,\".\n2. Tell her one thing you've been doing and one thing you hope for.\n3. Close with \"Love, Ragnar\".",
-      "powerUp": "After you write, circle one word and check its spelling."
+      "title": "Letter Quest: Dear Hero",
+      "prompt": "Write a letter of 8 or more sentences to someone you admire or a character you love. Pick one: an astronaut living on the Space Station, the person who built your favourite Roblox game, or a dragon from a story or show you love. Tell them what makes them awesome to you and what you would do if you met.\n1. Ask your hero two questions, and end each one with a question mark.\n2. Don't start two sentences in a row with \"I\" or \"It\".\n3. Sign off with a closing that fits your hero, like \"Your biggest fan,\" then your name.",
+      "powerUp": "Write \"Dear ___,\" on its own line, then start your first sentence on the next line, a finger's width in from the edge.",
+      "powerUpName": "Letter Layout"
     },
     {
       "date": "2026-12-21",
