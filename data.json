@@ -931,13 +931,41 @@
         }
       },
       "note": "What an epic obby guide! You took us around the wall 5 times, found a checkpoint by looking under us, jumped over the glowing killbricks and climbed stairs that fade away, then finished with “You are on your own now. Bye!” Next time, at one tricky step, show how the player feels, like being nervous or excited."
+    },
+    "2026-12-19": {
+      "title": "Story Quest: The Dragon Egg Heist",
+      "scores": {
+        "handwriting": 7,
+        "details": 9,
+        "sentence-variety": 8,
+        "spelling-and-punctuation": 9,
+        "quest": {
+          "hit": 2,
+          "of": 3,
+          "asks": [
+            {
+              "text": "Start in the middle of the action, with a sound or a sudden move",
+              "hit": true
+            },
+            {
+              "text": "Let your character say something out loud, using quotation marks",
+              "hit": false
+            },
+            {
+              "text": "End with a surprise or a hook that makes us want the next page",
+              "hit": true
+            }
+          ]
+        }
+      },
+      "note": "What a dragon adventure! A huge dragon sneezes on its chest bed in a castle above a volcano, wakes up to find its treasure gone, and all that is left is just a dollar coin, with a ghost by the chest. Then it roars for its treasure to come back, searches outside, and you ended with “More tomorrow.” Next time, let the dragon say something out loud, inside quotation marks, like “Where is my treasure?”"
     }
   },
   "progress": {
-    "xp": 230,
-    "stars": 69,
-    "streak": 23,
-    "lastCompletedDate": "2026-12-18",
+    "xp": 240,
+    "stars": 72,
+    "streak": 24,
+    "lastCompletedDate": "2026-12-19",
     "completed": {
       "2026-11-26": {
         "stars": 3,
@@ -1050,6 +1078,11 @@
         "source": "photo"
       },
       "2026-12-18": {
+        "stars": 3,
+        "xp": 10,
+        "source": "photo"
+      },
+      "2026-12-19": {
         "stars": 3,
         "xp": 10,
         "source": "photo"
