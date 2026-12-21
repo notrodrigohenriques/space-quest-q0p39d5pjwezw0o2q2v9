@@ -960,13 +960,41 @@
         }
       },
       "note": "What a dragon adventure! A huge dragon sneezes on its chest bed in a castle above a volcano, wakes up to find its treasure gone, and all that is left is just a dollar coin, with a ghost by the chest. Then it roars for its treasure to come back, searches outside, and you ended with “More tomorrow.” Next time, let the dragon say something out loud, inside quotation marks, like “Where is my treasure?”"
+    },
+    "2026-12-20": {
+      "title": "Letter Quest: Dear Hero",
+      "scores": {
+        "handwriting": 7,
+        "details": 8,
+        "sentence-variety": 9,
+        "spelling-and-punctuation": 8,
+        "quest": {
+          "hit": 2,
+          "of": 3,
+          "asks": [
+            {
+              "text": "Ask your hero two questions, and end each one with a question mark",
+              "hit": true
+            },
+            {
+              "text": "Start your sentences in different ways, without two in a row starting with the same word",
+              "hit": true
+            },
+            {
+              "text": "Sign off with a closing that fits your hero, then your name",
+              "hit": false
+            }
+          ]
+        }
+      },
+      "note": "What a fun interview letter to your dad! You called him your superhero and asked him numbered questions about his favourite animal, his favourite colour, and how much he knows, and you answered some yourself: a great white, really black, and a lot of stuff. Next time, end your letter with a closing that fits your hero, like “Your biggest fan,” and then your name."
     }
   },
   "progress": {
-    "xp": 240,
-    "stars": 72,
-    "streak": 24,
-    "lastCompletedDate": "2026-12-19",
+    "xp": 250,
+    "stars": 75,
+    "streak": 25,
+    "lastCompletedDate": "2026-12-20",
     "completed": {
       "2026-11-26": {
         "stars": 3,
@@ -1084,6 +1112,11 @@
         "source": "photo"
       },
       "2026-12-19": {
+        "stars": 3,
+        "xp": 10,
+        "source": "photo"
+      },
+      "2026-12-20": {
         "stars": 3,
         "xp": 10,
         "source": "photo"
