@@ -1044,13 +1044,41 @@
         }
       },
       "note": "What a fun interview letter to your dad! You called him your superhero and asked him numbered questions about his favourite animal, his favourite colour, and how much he knows, and you answered some yourself: a great white, really black, and a lot of stuff. Next time, end your letter with a closing that fits your hero, like “Your biggest fan,” and then your name."
+    },
+    "2026-12-21": {
+      "title": "What I'm Excited About",
+      "scores": {
+        "handwriting": 7,
+        "details": 7,
+        "sentence-variety": 6,
+        "spelling-and-punctuation": 8,
+        "quest": {
+          "hit": 3,
+          "of": 3,
+          "asks": [
+            {
+              "text": "Write a careful title",
+              "hit": true
+            },
+            {
+              "text": "Add two details someone could picture",
+              "hit": true
+            },
+            {
+              "text": "Finish with a real ending",
+              "hit": true
+            }
+          ]
+        }
+      },
+      "note": "Chapter 2 of your dragon story is awesome! Treasure Hunt picks up right where you left off: the dragon checks around and finds a chest, checks the walls of the volcano and the raft, and finds much more than before, and “Chapter 3 tomorrow.” makes us want the next part. Next time, in Chapter 3, write a few more sentences about what the dragon finds and how it feels."
     }
   },
   "progress": {
-    "xp": 250,
-    "stars": 75,
-    "streak": 25,
-    "lastCompletedDate": "2026-12-20",
+    "xp": 260,
+    "stars": 78,
+    "streak": 26,
+    "lastCompletedDate": "2026-12-21",
     "completed": {
       "2026-11-26": {
         "stars": 3,
@@ -1173,6 +1201,11 @@
         "source": "photo"
       },
       "2026-12-20": {
+        "stars": 3,
+        "xp": 10,
+        "source": "photo"
+      },
+      "2026-12-21": {
         "stars": 3,
         "xp": 10,
         "source": "photo"
