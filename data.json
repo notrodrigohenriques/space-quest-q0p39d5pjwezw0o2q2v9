@@ -1100,13 +1100,41 @@
         }
       },
       "note": "What an exciting space battle, Ragnar! In “Rocket Or Spaceship” you picked the rocket and told the showdown move by move, with Thruster, Space Tour, Rocket Crash and Turret, plus health and damage numbers for each fighter, and you drew a game-style battle bar under the date. Next time, give two reasons why your pick would win, and use a colour, a sound or a feeling to make one reason come alive."
+    },
+    "2026-12-23": {
+      "title": "Diary Quest: A Day as a Dragon",
+      "scores": {
+        "handwriting": 8,
+        "details": 9,
+        "sentence-variety": 8,
+        "spelling-and-punctuation": 8,
+        "quest": {
+          "hit": 1,
+          "of": 3,
+          "asks": [
+            {
+              "text": "Start with “Dear Diary,” and tell the day as your character, using “I”",
+              "hit": false
+            },
+            {
+              "text": "Let your character say something out loud, inside quotation marks",
+              "hit": false
+            },
+            {
+              "text": "Show how your character feels at one moment, through what they do, say, or notice",
+              "hit": true
+            }
+          ]
+        }
+      },
+      "note": "What a great dragon day, Ragnar! In “A Dragon Day” you followed the dragon from waking up in its bed, to a breakfast of lava and firebricks and flight practice, to a battle it wins, and back to bed. You wrote 8 sentences and even counted them yourself. Next time, write the diary as the dragon: start with “Dear Diary,” and use “I”, and let the dragon say something out loud inside quotation marks."
     }
   },
   "progress": {
-    "xp": 270,
-    "stars": 81,
-    "streak": 27,
-    "lastCompletedDate": "2026-12-22",
+    "xp": 280,
+    "stars": 84,
+    "streak": 28,
+    "lastCompletedDate": "2026-12-23",
     "completed": {
       "2026-11-26": {
         "stars": 3,
@@ -1239,6 +1267,11 @@
         "source": "photo"
       },
       "2026-12-22": {
+        "stars": 3,
+        "xp": 10,
+        "source": "photo"
+      },
+      "2026-12-23": {
         "stars": 3,
         "xp": 10,
         "source": "photo"
