@@ -1072,13 +1072,41 @@
         }
       },
       "note": "Chapter 2 of your dragon story is awesome! Treasure Hunt picks up right where you left off: the dragon checks around and finds a chest, checks the walls of the volcano and the raft, and finds much more than before, and “Chapter 3 tomorrow.” makes us want the next part. Next time, in Chapter 3, write a few more sentences about what the dragon finds and how it feels."
+    },
+    "2026-12-22": {
+      "title": "Opinion Quest: Ultimate Showdown",
+      "scores": {
+        "handwriting": 7,
+        "details": 9,
+        "sentence-variety": 8,
+        "spelling-and-punctuation": 8,
+        "quest": {
+          "hit": 2,
+          "of": 3,
+          "asks": [
+            {
+              "text": "Say your pick in the first sentence",
+              "hit": true
+            },
+            {
+              "text": "Give two reasons, and use a colour, a sound, or a feeling to make one reason come alive",
+              "hit": false
+            },
+            {
+              "text": "Use a joining word like “but”, “while”, “when” or “after” at least once",
+              "hit": true
+            }
+          ]
+        }
+      },
+      "note": "What an exciting space battle, Ragnar! In “Rocket Or Spaceship” you picked the rocket and told the showdown move by move, with Thruster, Space Tour, Rocket Crash and Turret, plus health and damage numbers for each fighter, and you drew a game-style battle bar under the date. Next time, give two reasons why your pick would win, and use a colour, a sound or a feeling to make one reason come alive."
     }
   },
   "progress": {
-    "xp": 260,
-    "stars": 78,
-    "streak": 26,
-    "lastCompletedDate": "2026-12-21",
+    "xp": 270,
+    "stars": 81,
+    "streak": 27,
+    "lastCompletedDate": "2026-12-22",
     "completed": {
       "2026-11-26": {
         "stars": 3,
@@ -1206,6 +1234,11 @@
         "source": "photo"
       },
       "2026-12-21": {
+        "stars": 3,
+        "xp": 10,
+        "source": "photo"
+      },
+      "2026-12-22": {
         "stars": 3,
         "xp": 10,
         "source": "photo"
