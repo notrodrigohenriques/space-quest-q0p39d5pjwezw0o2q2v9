@@ -32,9 +32,9 @@
     "to": "2026-12-27",
     "nextVoyageDate": "2026-12-28",
     "activeAfterTodayDone": true,
-    "eyebrow": "Voyage 1 Complete!",
+    "eyebrow": "Voyage 1 Complete",
     "title": "Homeport Holiday Break!",
-    "message": "You finished every single planet of Voyage 1! Take a break for Christmas—**Voyage 2 launches Monday, Dec 28**.",
+    "message": "Enjoy Christmas break — Voyage 2 launches Mon, Dec 28.",
     "note": "Shows the Homeport Holiday Break card in place of Today's Quest from startDate once that day's page is done (activeAfterTodayDone), and all day from..to. On nextVoyageDate the normal daily quest returns."
   },
   "strengths": [

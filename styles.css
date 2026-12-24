@@ -1439,9 +1439,10 @@ body.qc-open { overflow: hidden; }
   .reward-card { animation: none; }
 }
 
-/* ===== Homeport Holiday Break (Dec 24-27, 2026) ===== */
+/* ===== Homeport Holiday Break (Dec 24-27, 2026) — airy v2 ===== */
 .holiday-card {
   position: relative; overflow: hidden; text-align: center;
+  padding: 34px 32px 30px;
   background:
     radial-gradient(120% 70% at 50% 0%, rgba(125, 255, 196, 0.18), rgba(125, 255, 196, 0) 60%),
     radial-gradient(90% 60% at 100% 100%, rgba(255, 209, 102, 0.14), rgba(255, 209, 102, 0) 60%),
@@ -1449,40 +1450,31 @@ body.qc-open { overflow: hidden; }
   border: 2px solid rgba(255, 209, 102, 0.55);
   box-shadow: 0 0 48px rgba(255, 209, 102, 0.18), var(--shadow);
 }
-.hb-head { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.hb-art { position: relative; width: 170px; height: 140px; }
-.hb-planet { position: absolute; left: 14px; top: 2px; width: 136px; height: 136px; display: block; }
+.holiday-card .hb-art { position: relative; width: 190px; height: 156px; margin: 0 auto 6px; }
+.hb-planet { position: absolute; left: 18px; top: 2px; width: 152px; height: 152px; display: block; }
 .hb-planet svg { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 10px 22px rgba(125, 255, 196, 0.35)); }
 .hb-deco { position: absolute; line-height: 1; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.35)); }
-.hb-tree { left: -6px; bottom: 2px; font-size: 46px; }
-.hb-rocket { right: -8px; bottom: 0; font-size: 50px; transform: rotate(12deg); animation: reward-bob 2.4s ease-in-out infinite; }
-.hb-eyebrow { color: var(--gold); letter-spacing: 0.14em; text-transform: uppercase; font-size: 16px; font-weight: 650; margin: 4px 0 2px; }
+.hb-tree { left: -4px; bottom: 2px; font-size: 50px; }
+.hb-rocket { right: -6px; bottom: 0; font-size: 54px; transform: rotate(12deg); animation: reward-bob 2.4s ease-in-out infinite; }
+.hb-eyebrow { color: var(--gold); letter-spacing: 0.16em; text-transform: uppercase; font-size: 16px; font-weight: 650; margin: 10px 0 6px; }
 .hb-title {
-  font-size: 44px; line-height: 1.05; margin: 0 0 6px; font-weight: 700;
+  font-size: 46px; line-height: 1.05; margin: 0 0 22px; font-weight: 700;
   background: linear-gradient(180deg, #fff6d6, #ffd166 60%, #f0b429);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 3px 0 rgba(0, 0, 0, 0.25));
 }
-.hb-stats { list-style: none; margin: 10px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.hb-stats { list-style: none; margin: 0 0 22px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 .hb-stat {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-  padding: 8px 6px; border-radius: 16px;
-  background: rgba(255, 255, 255, 0.07); border: 1.5px solid rgba(255, 209, 102, 0.35);
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 9px 22px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07); border: 1.5px solid rgba(255, 209, 102, 0.4);
+  font-size: 21px; font-weight: 700; color: var(--gold); line-height: 1.2; white-space: nowrap;
 }
-.hb-stat-main { font-size: 19px; font-weight: 700; color: var(--gold); line-height: 1.15; }
-.hb-stat-sub { font-size: 14px; color: var(--ink-dim); line-height: 1.15; }
-.hb-badges { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.hb-badge {
-  display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px;
-  background: rgba(125, 255, 196, 0.1); border: 1px solid rgba(125, 255, 196, 0.35);
-  font-size: 14px; color: var(--ink); line-height: 1.2;
-}
-.hb-badge > span:first-child { font-size: 17px; line-height: 1; }
-.hb-msg { margin: 4px auto 14px; max-width: 40ch; font-size: 20px; line-height: 1.35; color: var(--ink); }
+.hb-msg { margin: 0 auto 26px; font-size: 21px; line-height: 1.35; color: var(--ink); }
 .hb-msg strong { color: var(--mint, #7dffc4); }
-.hb-actions { display: grid; gap: 8px; justify-items: center; }
+.hb-actions { display: grid; gap: 12px; justify-items: center; }
 .hb-launch {
-  width: 100%; font-size: 27px; text-decoration: none; min-height: 68px;
+  width: 100%; max-width: 380px; font-size: 26px; text-decoration: none; min-height: 68px;
   box-shadow: 0 6px 0 #c48a12, 0 0 34px rgba(255, 209, 102, 0.55);
   animation: hb-glow 2.2s ease-in-out infinite;
 }
@@ -1491,53 +1483,32 @@ body.qc-open { overflow: hidden; }
 }
 .hb-launch:focus-visible, .hb-fallback:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
 .hb-fallback {
-  color: var(--sky); font-size: 17px; font-weight: 600; text-decoration: underline;
-  text-underline-offset: 4px; padding: 6px 10px; border-radius: 10px;
+  color: rgba(255, 255, 255, 0.68); font-size: 15px; font-weight: 500; text-decoration: underline;
+  text-decoration-color: rgba(255, 255, 255, 0.35); text-underline-offset: 4px;
+  padding: 6px 10px; border-radius: 10px; transition: color 0.15s ease;
 }
-.hb-foot { margin: 10px 0 0; font-size: 14px; color: var(--ink-dim); }
+.hb-fallback:hover, .hb-fallback:focus-visible { color: rgba(255, 255, 255, 0.95); }
 
-/* iPad landscape (short screens): compact card so the map stays in view. */
+/* iPad landscape (short screens): compact but still airy, illustration above the title. */
 @media (max-height: 820px) and (min-width: 760px) {
-  .holiday-card { padding: 14px 20px 12px; }
-  .hb-head { flex-direction: row; justify-content: center; gap: 14px; text-align: left; }
-  .hb-art { width: 128px; height: 104px; flex: 0 0 auto; }
-  .hb-planet { left: 10px; width: 102px; height: 102px; }
+  .holiday-card { padding: 16px 28px 14px; }
+  .holiday-card .hb-art { width: 128px; height: 100px; margin-bottom: 0; }
+  .hb-planet { left: 12px; width: 98px; height: 98px; }
   .hb-tree { font-size: 34px; }
   .hb-rocket { font-size: 38px; }
-  .hb-title { font-size: 36px; margin-bottom: 0; }
-  .hb-stats { margin: 8px 0 6px; gap: 6px; }
-  .hb-stat { padding: 6px 4px; }
-  .hb-stat-main { font-size: 17px; }
-  .hb-stat-sub { font-size: 13px; }
-  .hb-badges { margin-bottom: 8px; gap: 5px; }
-  .hb-badge { padding: 3px 8px; font-size: 13px; }
-  .hb-msg { font-size: 18px; margin-bottom: 10px; }
-  .hb-launch { font-size: 25px; min-height: 60px; }
-  .hb-foot { display: none; }
-  .hb-actions { gap: 4px; }
-  .hb-launch { min-height: 56px; font-size: 24px; }
-  .hb-fallback { padding: 3px 10px; font-size: 16px; }
-}
-
-/* Very short landscape with the mission-alerts card still showing: tighten the break card
-   so the Launch button and the Roblox.com link both stay on screen. */
-@media (max-height: 780px) and (min-width: 760px) {
-  .holiday-card { padding: 10px 20px 8px; }
-  .hb-art { width: 112px; height: 88px; }
-  .hb-planet { left: 10px; width: 86px; height: 86px; }
-  .hb-tree { font-size: 30px; }
-  .hb-rocket { font-size: 32px; }
-  .hb-title { font-size: 34px; }
-  .hb-eyebrow { font-size: 15px; margin-top: 0; }
-  .hb-stats { margin: 6px 0 5px; }
-  .hb-stat { padding: 4px 4px; }
-  .hb-badges { margin-bottom: 6px; }
-  .hb-msg { font-size: 17px; margin-bottom: 8px; }
-  .hb-launch { min-height: 54px; }
+  .hb-eyebrow { font-size: 14px; margin: 4px 0 2px; }
+  .hb-title { font-size: 38px; margin-bottom: 12px; }
+  .hb-stats { margin-bottom: 12px; gap: 12px; }
+  .hb-stat { padding: 6px 18px; font-size: 19px; }
+  .hb-msg { font-size: 19px; margin-bottom: 14px; }
+  .hb-launch { min-height: 58px; font-size: 24px; }
+  .hb-actions { gap: 6px; }
+  .hb-fallback { padding: 2px 10px; }
 }
 @media (max-width: 480px) {
-  .hb-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hb-title { font-size: 34px; }
+  .hb-stats { gap: 8px; }
+  .hb-stat { padding: 7px 14px; font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .hb-rocket, .hb-launch { animation: none; }

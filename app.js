@@ -538,42 +538,31 @@
     const planets = (data && data.planets) || [];
     const lit = planets.filter((p) => isCompleted(p.date)).length;
     const total = planets.length || 28;
-    const days = (data.cycle && data.cycle.days) || total;
-    const streak = Math.max(computeStreak(state.completed, effectiveToday()) || 0, Number(state.streak) || 0);
     const stars = (state.stars || 0) + bonusStarTotal();
-    const xp = state.xp || 0;
-    const lv = currentLevel();
     const have = new Set(state.awardedBadges || []);
-    const earned = (data.badges || []).filter((b) => have.has(b.id));
+    const earned = (data.badges || []).filter((b) => have.has(b.id)).length;
     const art = typeof rewardPlanetArt === "function" ? rewardPlanetArt("h") : "";
     const launchUrl = rewardSafeUrl(reward.launchUrl, "roblox://experiences/start?placeId=125711690034443");
     const fallbackUrl = rewardSafeUrl(reward.fallbackUrl, "https://www.roblox.com/games/125711690034443");
-    const msg = h.message || "You finished every single planet of Voyage 1! Take a break for Christmas—**Voyage 2 launches Monday, Dec 28**.";
+    const msg = h.message || "Enjoy Christmas break — Voyage 2 launches Mon, Dec 28.";
     return `<section class="card holiday-card" id="holidayBreakCard" aria-labelledby="holidayTitle">
-      <div class="hb-head">
-        <div class="hb-art" aria-hidden="true">
-          <span class="hb-planet">${art}</span>
-          <span class="hb-deco hb-tree">🎄</span>
-          <span class="hb-deco hb-rocket">🚀</span>
-        </div>
-        <div class="hb-titles">
-          <p class="hb-eyebrow">🏆 ${escapeHtml(h.eyebrow || "Voyage 1 Complete!")}</p>
-          <h2 class="hb-title" id="holidayTitle">${escapeHtml(h.title || "Homeport Holiday Break!")}</h2>
-        </div>
+      <div class="hb-art" aria-hidden="true">
+        <span class="hb-planet">${art}</span>
+        <span class="hb-deco hb-tree">🎄</span>
+        <span class="hb-deco hb-rocket">🚀</span>
       </div>
+      <p class="hb-eyebrow">🏆 ${escapeHtml(h.eyebrow || "Voyage 1 Complete")}</p>
+      <h2 class="hb-title" id="holidayTitle">${escapeHtml(h.title || "Homeport Holiday Break!")}</h2>
       <ul class="hb-stats" aria-label="Your Voyage 1 achievements">
-        <li class="hb-stat"><span class="hb-stat-main">🔥 ${streak}-day streak</span><span class="hb-stat-sub">${lit}/${total} planets lit!</span></li>
-        <li class="hb-stat"><span class="hb-stat-main">⭐ ${stars} stars</span><span class="hb-stat-sub">collected</span></li>
-        <li class="hb-stat"><span class="hb-stat-main">⚡ ${xp} XP</span><span class="hb-stat-sub">Level ${lv.level} ${escapeHtml(lv.name)}</span></li>
-        <li class="hb-stat"><span class="hb-stat-main">🏅 ${earned.length} badges</span><span class="hb-stat-sub">earned</span></li>
+        <li class="hb-stat">🪐 ${lit}/${total} Planets</li>
+        <li class="hb-stat">⭐ ${stars} Stars</li>
+        <li class="hb-stat">🏅 ${earned} Badges</li>
       </ul>
-      ${earned.length ? `<ul class="hb-badges" aria-label="Badges you earned">${earned.map((b) => `<li class="hb-badge" title="${escapeHtml(b.name)}"><span aria-hidden="true">${b.emoji || "🏅"}</span><span class="hb-badge-name">${escapeHtml(b.name)}</span></li>`).join("")}</ul>` : ""}
       <p class="hb-msg">${holidayBreakMessageHtml(msg)}</p>
       <div class="hb-actions">
         <a class="btn primary hb-launch" id="holidayLaunch" href="${escapeHtml(launchUrl)}"><span aria-hidden="true">🚀</span> ${escapeHtml(reward.launchLabel || "Launch Ragnar's World")}</a>
         <a class="hb-fallback" id="holidayFallback" href="${escapeHtml(fallbackUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(reward.fallbackLabel || "Open on Roblox.com")}</a>
       </div>
-      <p class="hb-foot">Tap any lit planet on your Voyage ${(data.cycle && data.cycle.id) || 1} map to see its scorecard. (${days} days complete!)</p>
     </section>`;
   }
 
