@@ -1201,6 +1201,7 @@
     }
     renderAlerts();
     renderResnap();
+    renderVoyageReward();
     updateAppBadge();
     const shot = params.get("shot");
     if (shot === "map") document.body.classList.add("shot-map");
@@ -3116,6 +3117,190 @@
       showPreview(URL.createObjectURL(pendingBlob));
     } catch {
       /* no sample image */
+    }
+  }
+
+
+  /* ===== Voyage 1 — Homeport Grand Reward (Ragnar's World) =====
+     Shown only when data.json -> voyageReward.visible === true, or when the URL has
+     ?previewReward=1 (local preview). Otherwise nothing is added to the page, so
+     Space Quest renders exactly as before. The banner and modal are created by JS
+     only when the reward is active. */
+  const REWARD_SEEN_KEY = "ragnar-quest-voyage-reward-seen-v1";
+  const rewardPreview = params.get("previewReward") === "1";
+  let rewardAutoShown = false;
+  let rewardReturnFocus = null;
+
+  function rewardConfig() {
+    const r = data && data.voyageReward;
+    if (!r || typeof r !== "object") return null;
+    if (!(r.visible === true || rewardPreview)) return null;
+    return r;
+  }
+
+  function rewardSeen(cfg) {
+    try { return localStorage.getItem(REWARD_SEEN_KEY) === String(cfg.id || "voyage1"); } catch (err) { return false; }
+  }
+
+  function rewardMarkSeen(cfg) {
+    if (rewardPreview) return; // previews never change what Ragnar will see later
+    try { localStorage.setItem(REWARD_SEEN_KEY, String(cfg.id || "voyage1")); } catch (err) { /* best effort */ }
+  }
+
+  function rewardPlanetArt(tag) {
+    const home = ((data && data.planets) || []).find((p) => p.name === "Homeport");
+    if (!home) return "";
+    try {
+      // Unique ids so the art's clip paths/masks never clash with the voyage map's copy.
+      return artSvg(home, false).replace(/pa(\d+)_/g, "rw" + (tag || "") + "$1_");
+    } catch (err) { return ""; }
+  }
+
+  function rewardSafeUrl(url, fallback) {
+    const u = String(url || "");
+    return /^(roblox:\/\/|https:\/\/)/i.test(u) ? u : fallback;
+  }
+
+  function ensureRewardDom() {
+    let banner = $("rewardBanner");
+    if (!banner) {
+      banner = document.createElement("section");
+      banner.className = "reward-banner-wrap";
+      banner.id = "rewardBanner";
+      banner.hidden = true;
+      banner.innerHTML = `
+        <button type="button" class="reward-banner" id="rewardBannerBtn" aria-haspopup="dialog">
+          <span class="reward-banner-orb" id="rewardBannerOrb" aria-hidden="true"></span>
+          <span class="reward-banner-text">
+            <span class="reward-banner-title" id="rewardBannerTitle"></span>
+            <span class="reward-banner-sub" id="rewardBannerSub"></span>
+          </span>
+          <span class="reward-banner-go" aria-hidden="true">Open!</span>
+        </button>`;
+      const questArea = $("questArea");
+      questArea.parentNode.insertBefore(banner, questArea.nextSibling);
+      $("rewardBannerBtn").addEventListener("click", () => {
+        rewardReturnFocus = $("rewardBannerBtn");
+        openRewardModal();
+      });
+    }
+    let overlay = $("rewardOverlay");
+    if (!overlay) {
+      overlay = document.createElement("div");
+      overlay.className = "overlay reward-overlay";
+      overlay.id = "rewardOverlay";
+      overlay.hidden = true;
+      overlay.innerHTML = `
+        <div class="burst" id="rewardBurst" aria-hidden="true"></div>
+        <div class="reward-card" role="dialog" aria-modal="true" aria-labelledby="rewardTitle" aria-describedby="rewardMsg">
+          <div class="reward-hero">
+            <div class="reward-art" aria-hidden="true">
+              <span class="reward-planet" id="rewardPlanet"></span>
+              <span class="reward-rocket">🚀</span>
+            </div>
+            <p class="reward-eyebrow" id="rewardEyebrow"></p>
+            <h2 class="reward-title" id="rewardTitle"></h2>
+          </div>
+          <div class="reward-info">
+            <p class="reward-msg" id="rewardMsg"></p>
+            <div class="reward-stats" id="rewardStats"></div>
+            <div class="reward-actions">
+              <a class="btn primary reward-launch" id="rewardLaunch" href="#"><span aria-hidden="true">🚀</span><span id="rewardLaunchLabel"></span></a>
+              <a class="reward-fallback" id="rewardFallback" href="#" target="_blank" rel="noopener noreferrer"></a>
+              <button type="button" class="btn ghost reward-close" id="rewardClose"></button>
+            </div>
+          </div>
+        </div>`;
+      document.body.appendChild(overlay);
+      $("rewardClose").addEventListener("click", closeRewardModal);
+      overlay.addEventListener("click", (ev) => { if (ev.target === overlay) closeRewardModal(); });
+      document.addEventListener("keydown", (ev) => {
+        if (ev.key === "Escape" && overlay && !overlay.hidden) closeRewardModal();
+      });
+    }
+    return { banner, overlay };
+  }
+
+  function rewardBurst() {
+    const burst = $("rewardBurst");
+    if (!burst) return;
+    burst.innerHTML = "";
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const colors = ["#ffd166", "#ff7a59", "#7dffc4", "#7ec8ff", "#c4b5fd", "#fff"];
+    for (let i = 0; i < 40; i += 1) {
+      const spark = document.createElement("span");
+      spark.className = "spark";
+      const angle = (Math.PI * 2 * i) / 40;
+      const dist = 160 + (i % 5) * 44;
+      spark.style.left = "50%";
+      spark.style.top = "38%";
+      spark.style.background = colors[i % colors.length];
+      spark.style.setProperty("--x", `${Math.cos(angle) * dist}px`);
+      spark.style.setProperty("--y", `${Math.sin(angle) * dist}px`);
+      spark.style.animationDelay = `${(i % 8) * 0.04}s`;
+      burst.appendChild(spark);
+    }
+  }
+
+  function openRewardModal() {
+    const cfg = rewardConfig();
+    if (!cfg) return;
+    ensureRewardDom();
+    $("rewardOverlay").hidden = false;
+    rewardBurst();
+    const launch = $("rewardLaunch");
+    try { launch.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+  }
+
+  function closeRewardModal() {
+    const cfg = rewardConfig();
+    const overlay = $("rewardOverlay");
+    if (!overlay || overlay.hidden) return;
+    overlay.hidden = true;
+    if (cfg) rewardMarkSeen(cfg);
+    const back = rewardReturnFocus && document.contains(rewardReturnFocus) ? rewardReturnFocus : $("rewardBannerBtn");
+    rewardReturnFocus = null;
+    if (back) { try { back.focus({ preventScroll: true }); } catch (err) { /* ignore */ } }
+  }
+
+  function renderVoyageReward() {
+    const cfg = rewardConfig();
+    if (!cfg) {
+      const b = $("rewardBanner");
+      const o = $("rewardOverlay");
+      if (b) b.remove();
+      if (o) o.remove();
+      return;
+    }
+    const { banner } = ensureRewardDom();
+    banner.hidden = false;
+    $("rewardBannerOrb").innerHTML = rewardPlanetArt("b");
+    $("rewardBannerTitle").textContent = cfg.bannerTitle || "Homeport Reward Unlocked: Ragnar's World";
+    $("rewardBannerSub").textContent = cfg.bannerSub || "";
+    $("rewardBannerSub").hidden = !cfg.bannerSub;
+    $("rewardPlanet").innerHTML = rewardPlanetArt("m");
+    $("rewardEyebrow").textContent = cfg.eyebrow || "VOYAGE 1 COMPLETE · HOMEPORT";
+    $("rewardTitle").textContent = cfg.title || "Ragnar's World";
+    $("rewardMsg").textContent = cfg.message || "";
+    const lv = currentLevel();
+    const streak = computeStreak(state.completed, effectiveToday());
+    $("rewardStats").innerHTML = `
+      <span class="award-pill">🏆 ${(data.cycle && data.cycle.days) || 28} days</span>
+      <span class="award-pill">🔥 ${streak} day streak</span>
+      <span class="award-pill">⭐ ${(state.stars || 0) + bonusStarTotal()} stars</span>
+      <span class="award-pill">Lv ${lv.level} ${escapeHtml(lv.name)}</span>`;
+    const launch = $("rewardLaunch");
+    launch.href = rewardSafeUrl(cfg.launchUrl, "roblox://experiences/start?placeId=125711690034443");
+    $("rewardLaunchLabel").textContent = cfg.launchLabel || "Launch Ragnar's World";
+    const fb = $("rewardFallback");
+    fb.href = rewardSafeUrl(cfg.fallbackUrl, "https://www.roblox.com/games/125711690034443");
+    fb.textContent = cfg.fallbackLabel || "Open on Roblox.com";
+    $("rewardClose").textContent = cfg.closeLabel || "Keep exploring";
+    // Auto-open once on first open; ?previewReward=1 always opens it (once per page load).
+    if (!rewardAutoShown && (rewardPreview || !rewardSeen(cfg))) {
+      rewardAutoShown = true;
+      rewardReturnFocus = null;
+      openRewardModal();
     }
   }
 

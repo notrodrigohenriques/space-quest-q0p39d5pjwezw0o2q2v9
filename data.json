@@ -10,6 +10,21 @@
     "end": "2026-12-23",
     "days": 28
   },
+  "voyageReward": {
+    "visible": true,
+    "id": "voyage1-homeport-ragnars-world",
+    "eyebrow": "VOYAGE 1 COMPLETE · HOMEPORT",
+    "title": "Ragnar's World",
+    "message": "You did it, Captain Ragnar! You finished all 28 days of Voyage 1 and reached Homeport. Your grand reward is unlocked: Ragnar's World, your very own Roblox planet with a space world and Shipyard Racers to explore!",
+    "launchLabel": "Launch Ragnar's World",
+    "launchUrl": "roblox://experiences/start?placeId=125711690034443",
+    "fallbackLabel": "Open on Roblox.com",
+    "fallbackUrl": "https://www.roblox.com/games/125711690034443",
+    "bannerTitle": "Homeport Reward Unlocked: Ragnar's World",
+    "bannerSub": "Your very own Roblox world is ready. Tap to see it!",
+    "closeLabel": "Keep exploring",
+    "note": "Local preview only until Cotton says publish & reveal. ?previewReward=1 shows it even while visible is false."
+  },
   "strengths": [
     "You invent amazing stories — planets, dragons, and the monkey adventures!",
     "Your letters, like the one to Grandma, feel warm and clear.",
