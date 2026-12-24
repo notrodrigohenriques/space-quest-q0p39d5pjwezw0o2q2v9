@@ -25,6 +25,18 @@
     "closeLabel": "Keep exploring",
     "note": "Local preview only until Cotton says publish & reveal. ?previewReward=1 shows it even while visible is false."
   },
+  "holidayBreak": {
+    "enabled": true,
+    "startDate": "2026-12-23",
+    "from": "2026-12-24",
+    "to": "2026-12-27",
+    "nextVoyageDate": "2026-12-28",
+    "activeAfterTodayDone": true,
+    "eyebrow": "Voyage 1 Complete!",
+    "title": "Homeport Holiday Break!",
+    "message": "You finished every single planet of Voyage 1! Take a break for Christmas—**Voyage 2 launches Monday, Dec 28**.",
+    "note": "Shows the Homeport Holiday Break card in place of Today's Quest from startDate once that day's page is done (activeAfterTodayDone), and all day from..to. On nextVoyageDate the normal daily quest returns."
+  },
   "strengths": [
     "You invent amazing stories — planets, dragons, and the monkey adventures!",
     "Your letters, like the one to Grandma, feel warm and clear.",
@@ -623,38 +635,6 @@
       "prompt": "Write 8 or more sentences as a character, like a page from their secret diary. Pick one: a baby dragon's first day of flying school, an astronaut stuck on a candy planet, or a Roblox avatar who wakes up inside the game.\n1. Start with \"Dear Diary,\" and tell the day as your character, using \"I\".\n2. Let your character say something out loud, inside quotation marks.\n3. Show how your character feels at one moment, through what they do, say, or notice.",
       "powerUp": "Make your capital letters only a little taller than your small letters, not giants.",
       "powerUpName": "Capital Height"
-    },
-    {
-      "date": "2026-12-24",
-      "status": "approved",
-      "title": "How-To Quest: Build a Super Suit",
-      "prompt": "Write 8 or more sentences that teach someone how to do something awesome. Pick one: how to build a superhero suit, how to catch a shooting star, or how to make a secret hideout in Roblox.\n1. Give the steps in order, and use a strong action verb in at least two steps, like \"snap\", \"blast\", \"twist\" or \"zoom\".\n2. Warn the reader about one tricky step, like \"Watch out!\" or \"Be careful when…\".\n3. If you list things, stop at three, then start a new sentence.",
-      "powerUp": "Leave steady finger spaces between words, about one finger wide, not huge gaps.",
-      "powerUpName": "Steady Spaces"
-    },
-    {
-      "date": "2026-12-25",
-      "status": "approved",
-      "title": "Story Quest: The Secret Portal",
-      "prompt": "Write 8 or more sentences telling an adventure story. Pick one: a portal opens in your closet and leads to a dragon kingdom, a Roblox player finds a hidden door to a lava world, or an astronaut discovers a glowing cave on the Moon.\n1. Open with a sound or a sudden action.\n2. Add two details someone could picture, like a colour, a sound, or how something feels.\n3. End with a surprise or a cliffhanger that makes us want the next page.",
-      "powerUp": "Keep every letter sitting right on the ruled line, not floating above it or sinking below it.",
-      "powerUpName": "On the Line"
-    },
-    {
-      "date": "2026-12-26",
-      "status": "approved",
-      "title": "Mystery Quest: The Case of the Missing Treasure",
-      "prompt": "Write 8 or more sentences solving a mystery. Pick one: a dragon's treasure vanishes overnight, a Roblox pet goes missing from its house, or a strange signal comes from a faraway planet.\n1. Start by telling what went missing or what strange thing happened.\n2. Add two clues, and use \"because\" once to explain one of them.\n3. Reveal who did it, or what really happened, near the end.",
-      "powerUp": "Before you snap your page, read it once slowly and fix any word that looks wrong.",
-      "powerUpName": "Spelling Check"
-    },
-    {
-      "date": "2026-12-27",
-      "status": "approved",
-      "title": "Letter Quest: Message to an Alien",
-      "prompt": "Write a letter of 8 or more sentences. Pick one: a friendly alien on a faraway planet, a dragon who needs a pen pal, or the hero of your favourite Roblox game.\n1. Tell them about yourself and ask them two questions.\n2. Use a joining word like \"when\", \"while\", \"after\" or \"but\" at least once.\n3. Sign off with a closing that fits, like \"Your new friend,\" then your name.",
-      "powerUp": "If a word won't fit at the end of a line, start it on the next line instead of squeezing it in.",
-      "powerUpName": "Next-Line Jump"
     },
     {
       "date": "2026-12-28",

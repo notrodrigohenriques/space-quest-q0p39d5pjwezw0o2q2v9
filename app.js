@@ -500,9 +500,92 @@
     };
   }
 
+  /* ===== Homeport Holiday Break (Dec 24-27, 2026; Voyage 2 starts Mon Dec 28) =====
+     data.json -> holidayBreak. While active, the "Today's Quest" area shows the
+     Holiday Break card (Voyage 1 celebration + Launch Ragnar's World). The planet
+     map, scorecards, badges and Message Mission Control stay as they are. */
+  function holidayBreakConfig() {
+    const h = data && data.holidayBreak;
+    if (!h || typeof h !== "object" || h.enabled !== true) return null;
+    return h;
+  }
+
+  function holidayBreakActive() {
+    const h = holidayBreakConfig();
+    if (!h) return false;
+    const today = effectiveToday();
+    const from = h.from || h.startDate;
+    const to = h.to || from;
+    const next = h.nextVoyageDate;
+    if (!from || !to) return false;
+    if (next && today >= next) return false;
+    if (today > to) return false;
+    if (today >= from) return true;
+    // startDate (e.g. Dec 23): only once that day's page is turned in.
+    if (h.startDate && today >= h.startDate && today < from) {
+      return h.activeAfterTodayDone === true ? isCompleted(today) : true;
+    }
+    return false;
+  }
+
+  function holidayBreakMessageHtml(msg) {
+    return escapeHtml(String(msg || "")).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  }
+
+  function holidayBreakHtml() {
+    const h = holidayBreakConfig() || {};
+    const reward = (data && data.voyageReward) || {};
+    const planets = (data && data.planets) || [];
+    const lit = planets.filter((p) => isCompleted(p.date)).length;
+    const total = planets.length || 28;
+    const days = (data.cycle && data.cycle.days) || total;
+    const streak = Math.max(computeStreak(state.completed, effectiveToday()) || 0, Number(state.streak) || 0);
+    const stars = (state.stars || 0) + bonusStarTotal();
+    const xp = state.xp || 0;
+    const lv = currentLevel();
+    const have = new Set(state.awardedBadges || []);
+    const earned = (data.badges || []).filter((b) => have.has(b.id));
+    const art = typeof rewardPlanetArt === "function" ? rewardPlanetArt("h") : "";
+    const launchUrl = rewardSafeUrl(reward.launchUrl, "roblox://experiences/start?placeId=125711690034443");
+    const fallbackUrl = rewardSafeUrl(reward.fallbackUrl, "https://www.roblox.com/games/125711690034443");
+    const msg = h.message || "You finished every single planet of Voyage 1! Take a break for Christmas—**Voyage 2 launches Monday, Dec 28**.";
+    return `<section class="card holiday-card" id="holidayBreakCard" aria-labelledby="holidayTitle">
+      <div class="hb-head">
+        <div class="hb-art" aria-hidden="true">
+          <span class="hb-planet">${art}</span>
+          <span class="hb-deco hb-tree">🎄</span>
+          <span class="hb-deco hb-rocket">🚀</span>
+        </div>
+        <div class="hb-titles">
+          <p class="hb-eyebrow">🏆 ${escapeHtml(h.eyebrow || "Voyage 1 Complete!")}</p>
+          <h2 class="hb-title" id="holidayTitle">${escapeHtml(h.title || "Homeport Holiday Break!")}</h2>
+        </div>
+      </div>
+      <ul class="hb-stats" aria-label="Your Voyage 1 achievements">
+        <li class="hb-stat"><span class="hb-stat-main">🔥 ${streak}-day streak</span><span class="hb-stat-sub">${lit}/${total} planets lit!</span></li>
+        <li class="hb-stat"><span class="hb-stat-main">⭐ ${stars} stars</span><span class="hb-stat-sub">collected</span></li>
+        <li class="hb-stat"><span class="hb-stat-main">⚡ ${xp} XP</span><span class="hb-stat-sub">Level ${lv.level} ${escapeHtml(lv.name)}</span></li>
+        <li class="hb-stat"><span class="hb-stat-main">🏅 ${earned.length} badges</span><span class="hb-stat-sub">earned</span></li>
+      </ul>
+      ${earned.length ? `<ul class="hb-badges" aria-label="Badges you earned">${earned.map((b) => `<li class="hb-badge" title="${escapeHtml(b.name)}"><span aria-hidden="true">${b.emoji || "🏅"}</span><span class="hb-badge-name">${escapeHtml(b.name)}</span></li>`).join("")}</ul>` : ""}
+      <p class="hb-msg">${holidayBreakMessageHtml(msg)}</p>
+      <div class="hb-actions">
+        <a class="btn primary hb-launch" id="holidayLaunch" href="${escapeHtml(launchUrl)}"><span aria-hidden="true">🚀</span> ${escapeHtml(reward.launchLabel || "Launch Ragnar's World")}</a>
+        <a class="hb-fallback" id="holidayFallback" href="${escapeHtml(fallbackUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(reward.fallbackLabel || "Open on Roblox.com")}</a>
+      </div>
+      <p class="hb-foot">Tap any lit planet on your Voyage ${(data.cycle && data.cycle.id) || 1} map to see its scorecard. (${days} days complete!)</p>
+    </section>`;
+  }
+
   function renderQuest() {
     const area = $("questArea") || $("questCard");
     if (!area) return;
+    if (holidayBreakActive()) {
+      area.innerHTML = holidayBreakHtml();
+      area.classList.add("holiday-active");
+      return;
+    }
+    area.classList.remove("holiday-active");
     const today = effectiveToday();
     const cards = stackCards();
     const doneToday = isCompleted(today);
@@ -3258,7 +3341,8 @@
     if (!overlay || overlay.hidden) return;
     overlay.hidden = true;
     if (cfg) rewardMarkSeen(cfg);
-    const back = rewardReturnFocus && document.contains(rewardReturnFocus) ? rewardReturnFocus : $("rewardBannerBtn");
+    let back = rewardReturnFocus && document.contains(rewardReturnFocus) ? rewardReturnFocus : $("rewardBannerBtn");
+    if (back && back.closest && back.closest("[hidden]")) back = $("holidayLaunch") || back;
     rewardReturnFocus = null;
     if (back) { try { back.focus({ preventScroll: true }); } catch (err) { /* ignore */ } }
   }
@@ -3273,7 +3357,9 @@
       return;
     }
     const { banner } = ensureRewardDom();
-    banner.hidden = false;
+    // During the holiday break the break card has its own big Launch button,
+    // so hide the smaller reward banner to avoid two stacked Roblox buttons.
+    banner.hidden = holidayBreakActive();
     $("rewardBannerOrb").innerHTML = rewardPlanetArt("b");
     $("rewardBannerTitle").textContent = cfg.bannerTitle || "Homeport Reward Unlocked: Ragnar's World";
     $("rewardBannerSub").textContent = cfg.bannerSub || "";
